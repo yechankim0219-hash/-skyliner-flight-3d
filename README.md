@@ -3,7 +3,7 @@
 실제 기종 제원과 실제 항공 공식으로 움직이는 **설치 없는 3D 비행 시뮬레이터**입니다.
 브라우저만 있으면 휴대폰에서도 바로 뜹니다.
 
-**▶ 플레이: https://yechankim0219-hash.github.io/skyliner-flight-3d/**
+**▶ 플레이: https://yechankim0219-hash.github.io/-/**
 
 ## 기종
 
