@@ -725,6 +725,7 @@ window.BS = (function () {
     this.scene.add(this.grp);
     var nv = ch.nv, nq = ch.nq, qv = ch.qv, qtex = ch.qtex;
     var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3);
+    col.fill(1); /* 원화 색 그대로: 정점 조명 배율 없음(1.0) */
     var uv = new Float32Array(nv * 2);
     var uvsrc = ch.uv;
     for (var q2 = 0; q2 < nv * 2; q2++) uv[q2] = uvsrc[q2] / (q2 % 2 === 0 ? ch.W : ch.H);
@@ -786,32 +787,11 @@ window.BS = (function () {
     for (i = 0; i < nv; i++) {
       pos[i * 3] = P[i * 3]; pos[i * 3 + 1] = P[i * 3 + 1]; pos[i * 3 + 2] = P[i * 3 + 2];
     }
-    for (i = 0; i < nv * 3; i++) nor[i] = 0;
-    for (i = 0; i < nq; i++) {
-      var a = qv[i * 4] * 3, b = qv[i * 4 + 1] * 3, d = qv[i * 4 + 3] * 3;
-      var e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2];
-      var e2x = P[d] - P[a], e2y = P[d + 1] - P[a + 1], e2z = P[d + 2] - P[a + 2];
-      var sgn = ch.qtex[i] === 0 ? -1 : 1;
-      var nx = (e1y * e2z - e1z * e2y) * sgn, ny = (e1z * e2x - e1x * e2z) * sgn, nz = (e1x * e2y - e1y * e2x) * sgn;
-      var c = qv[i * 4 + 2] * 3;
-      nor[a] += nx; nor[a + 1] += ny; nor[a + 2] += nz;
-      nor[b] += nx; nor[b + 1] += ny; nor[b + 2] += nz;
-      nor[c] += nx; nor[c + 1] += ny; nor[c + 2] += nz;
-      nor[d] += nx; nor[d + 1] += ny; nor[d + 2] += nz;
-    }
-    var L = lightDir(cam);
-    for (i = 0; i < nv; i++) {
-      var l = Math.sqrt(nor[i * 3] * nor[i * 3] + nor[i * 3 + 1] * nor[i * 3 + 1] + nor[i * 3 + 2] * nor[i * 3 + 2]) || 1;
-      var lam = (nor[i * 3] * L[0] + nor[i * 3 + 1] * L[1] + nor[i * 3 + 2] * L[2]) / l;
-      var t01 = 0.5 + 0.62 * lam;
-      if (t01 < 0) t01 = 0; else if (t01 > 1) t01 = 1;
-      var sh = 0.50 + 0.86 * t01;
-      col[i * 3] = sh; col[i * 3 + 1] = sh; col[i * 3 + 2] = sh * 1.01;
-    }
+    /* 정점 조명(0.50~1.36 배율)은 원화 색을 밝게 들어 올려 앱과 빛깔이 달라졌다.
+       색은 텍스처 그대로 두고(배율 1.0), 입체감은 메시 변형만으로 낸다. */
     for (i = 0; i < this.meshes.length; i++) {
       var g = this.meshes[i].geometry;
       g.attributes.position.needsUpdate = true;
-      g.attributes.color.needsUpdate = true;
     }
     if (this.rimMesh) {
       this.rimMesh.geometry.attributes.position.needsUpdate = true;

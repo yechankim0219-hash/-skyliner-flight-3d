@@ -565,7 +565,12 @@
     if (savedChar && CHARS.byKey[savedChar]) { chKey = savedChar; charObj = CHARS.byKey[chKey]; sb = new BS.SoftBody(charObj); }
     if (savedMat) { for (var pi = 0; pi < PRESETS.length; pi++) if (PRESETS[pi].key === savedMat) preset = PRESETS[pi]; }
     resize();
-    useGL = webglOK();
+    /* 렌더러 선택 — 웹 브라우저(크롬·사파리)에는 WebGL이 있어서 예전엔
+       GLRenderer로 그렸는데, 그 경로는 Three.js 조명·재질이 원화 색을 밝게
+       들어 올려 앱(안드로이드 WebView, WebGL 차단)에서 보던 빛깔과 달라졌다.
+       그래서 웹에서도 앱과 똑같은 소프트웨어 렌더러로 그린다.
+       Three.js 경로는 주소에 ?render=gl 을 붙였을 때만 쓴다(점검용). */
+    useGL = /[?&]render=gl($|[&#])/.test(window.location.search || '') && webglOK();
     if (useGL) {
       glR = new BS.GLRenderer(glCv);
       if (glR.ok) {
