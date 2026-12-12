@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#b9e0f7">
+<title>말랑이 3D</title>
+<!-- build 2026-12-12d (7 characters, front-only view, clean face thumbnails) -->
+<style>
+:root{
+  color-scheme: light;
+  --sky1:#8ecdf2; --sky2:#bfe4fa; --sky3:#e6f5ff; --sky4:#fdf2ff;
+  --floor1:#e8e0f5; --floor2:#d8cdea; --floor3:#c9bcdd;
+  --ink:#1d2330; --ink2:#33404f;
+  --yellow:#ffd93d; --green:#46c96f;
+  --cream:#fffdf6; --pink:#ff9ec4;
+  --panel:rgba(255,253,246,.93);
+  --lbl:"Barlow Condensed",system-ui,sans-serif;
+  --read:"Pretendard",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --title:"Jua","Pretendard",system-ui,sans-serif;
+  --hand:"Gaegu","Jua",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#bfe4fa}
+body{position:fixed;inset:0;font-family:var(--read);color:var(--ink)}
+#app{position:absolute;inset:0;overflow:hidden;touch-action:none;display:flex;flex-direction:column}
+
+/* ---------- sky / world ---------- */
+#sky{position:absolute;inset:0;background:
+  linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 20%,var(--sky3) 46%,var(--sky4) 72%,#fffaf6 100%)}
+#sun{position:absolute;left:70%;top:5%;width:86px;height:86px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#fffdf0,#ffe98a 52%,rgba(255,236,140,0) 74%);
+  filter:blur(.3px);opacity:.72}
+.cloud{position:absolute;background:#fff;border-radius:100px;opacity:.9;
+  box-shadow:0 6px 0 rgba(200,226,246,.45) inset}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud.c1{left:-8%;top:13%;width:120px;height:32px;animation:drift 62s linear infinite}
+.cloud.c1:before{width:58px;height:58px;left:16px;top:-26px}
+.cloud.c1:after{width:42px;height:42px;left:62px;top:-16px}
+.cloud.c2{left:52%;top:6%;width:92px;height:24px;animation:drift 80s linear infinite reverse;opacity:.72}
+.cloud.c2:before{width:44px;height:44px;left:12px;top:-20px}
+.cloud.c2:after{width:30px;height:30px;left:48px;top:-12px}
+.cloud.c3{left:14%;top:31%;width:76px;height:20px;animation:drift 96s linear infinite;opacity:.6}
+.cloud.c3:before{width:36px;height:36px;left:10px;top:-16px}
+.cloud.c3:after{width:26px;height:26px;left:40px;top:-10px}
+@keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(58vw)}}
+
+#ground{position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(180deg,#f3ecfa 0%,var(--floor1) 14%,var(--floor2) 58%,var(--floor3) 100%)}
+#ground:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0))}
+#haze{position:absolute;left:0;right:0;top:31%;height:18%;
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.62),rgba(255,255,255,0));
+  pointer-events:none}
+
+/* ---------- canvases ---------- */
+#shadowCv,#glCv,#swCv,#fxCv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#shadowCv{z-index:2}
+#glCv{z-index:3;display:none}
+#swCv{z-index:3;display:none}
+#fxCv{z-index:4}
+#stage{position:absolute;inset:0;z-index:5;touch-action:none}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;z-index:6;pointer-events:none}
+#title{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);
+  margin:0;font-family:var(--title);font-size:21px;line-height:1;letter-spacing:.01em;
+  display:flex;align-items:baseline;gap:2px;filter:drop-shadow(0 3px 0 rgba(30,44,64,.24))}
+#title .y{color:var(--yellow);-webkit-text-stroke:3.4px #22344c;paint-order:stroke fill;text-shadow:0 2px 0 #c98a00}
+#title .g{color:var(--green);-webkit-text-stroke:3.4px #22344c;paint-order:stroke fill;text-shadow:0 2px 0 #14713b}
+
+#plate{position:absolute;left:10px;top:calc(38px + env(safe-area-inset-top));
+  display:flex;flex-direction:column;gap:4px;max-width:58%}
+#namechip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+  background:var(--cream);border:2.5px solid #22344c;border-radius:999px;
+  padding:4px 11px 5px 8px;box-shadow:0 3px 0 rgba(34,52,76,.3)}
+#namechip b{font-family:var(--title);font-size:15px;font-weight:400;letter-spacing:.01em}
+#namechip s{text-decoration:none;font-family:var(--lbl);font-size:10px;color:#79879a;letter-spacing:.05em}
+#meterwrap{background:rgba(255,253,246,.88);border:2px solid rgba(34,52,76,.24);border-radius:999px;
+  padding:3px 8px 3px 6px;display:flex;align-items:center;gap:6px;
+  box-shadow:0 2px 6px rgba(30,44,64,.14)}
+#meterwrap span{font-family:var(--lbl);font-size:9px;letter-spacing:.1em;color:#5c7188}
+#meter{flex:1;height:8px;border-radius:999px;background:#e2e9f1;overflow:hidden;min-width:56px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
+#meter i{display:block;height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#79d6ff,#ff9ec4 55%,#ffd93d);transition:width .18s linear}
+#meterwrap b{font-family:var(--lbl);font-size:11px;color:#2b4658;min-width:26px;text-align:right;
+  font-variant-numeric:tabular-nums}
+
+#tools{position:absolute;right:9px;top:calc(38px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:7px}
+.tbtn{width:38px;height:38px;border-radius:50%;border:2.5px solid #22344c;background:var(--cream);
+  box-shadow:0 3px 0 rgba(34,52,76,.3);display:flex;align-items:center;justify-content:center;
+  font-size:17px;pointer-events:auto;cursor:pointer;padding:0;line-height:1}
+.tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(34,52,76,.3)}
+.tbtn svg{width:19px;height:19px;display:block}
+
+#combo{position:absolute;left:0;right:0;top:52%;text-align:center;pointer-events:none;
+  font-family:var(--title);font-size:34px;color:#fff;opacity:0;
+  -webkit-text-stroke:4px #22344c;paint-order:stroke fill;
+  text-shadow:0 4px 0 rgba(34,52,76,.24);transition:opacity .25s}
+#combo.on{opacity:1}
+#combo small{display:block;font-size:13px;-webkit-text-stroke:2.6px #22344c;margin-top:-2px;color:#ffd93d}
+
+#hint{position:absolute;left:50%;bottom:calc(206px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(34,52,76,.76);color:#fff;font-family:var(--hand);font-size:13px;line-height:1.3;
+  padding:6px 12px;border-radius:999px;white-space:nowrap;transition:opacity .5s;text-align:center}
+#hint.hide{opacity:0}
+
+/* ---------- bottom panel ---------- */
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:7;
+  padding:9px 6px calc(9px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(255,253,246,0) 0%,rgba(255,253,246,.6) 16%,rgba(255,253,246,.95) 44%,#fffdf6 100%);
+  pointer-events:auto}
+#chars{display:flex;gap:4px;justify-content:center;align-items:flex-end;min-width:0;overflow:hidden}
+.chbtn{position:relative;flex:1 1 0;max-width:68px;min-width:0;background:none;border:0;padding:0;
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.chbtn .av{width:100%;aspect-ratio:1/1;max-width:52px;border-radius:50%;
+  border:2.4px solid #22344c;background:#fff;overflow:hidden;display:block;
+  box-shadow:0 3px 0 rgba(34,52,76,.28);transition:transform .12s ease}
+.chbtn .av img{width:100%;height:100%;object-fit:cover;display:block}
+.chbtn span{font-family:var(--title);font-size:9.5px;line-height:1.06;color:#3a5162;
+  text-align:center;word-break:keep-all;max-width:100%;min-height:20px;
+  display:flex;align-items:flex-start;justify-content:center}
+.chbtn.on .av{transform:translateY(-4px) scale(1.05);box-shadow:0 6px 0 rgba(34,52,76,.28),0 0 0 3px #ffd93d}
+.chbtn.on span{color:#15202b;font-weight:400}
+.chbtn:active .av{transform:translateY(1px) scale(.97)}
+
+#mats{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.mat{border:2px solid rgba(34,52,76,.36);background:#fff;border-radius:999px;padding:5px 10px 5px 6px;
+  font-family:var(--title);font-size:11.5px;color:#3a5262;display:flex;align-items:center;gap:5px;
+  cursor:pointer;box-shadow:0 2px 0 rgba(34,52,76,.2);line-height:1;min-width:0}
+.mat i{width:11px;height:11px;border-radius:50%;display:block;flex:none;
+  border:1.6px solid rgba(34,52,76,.5)}
+.mat.on{background:#fff6cc;border-color:#22344c;box-shadow:0 2px 0 rgba(34,52,76,.3),0 0 0 2px #ffd93d}
+.mat.on i{border-color:rgba(34,52,76,.75)}
+#matlabel{font-family:var(--hand);font-size:10.5px;color:#7d8fa0;text-align:center;margin-top:5px}
+
+@media (min-height:800px){
+  #title{font-size:24px}
+  #hint{bottom:calc(216px + env(safe-area-inset-bottom))}
+  .chbtn .av{max-width:58px}
+  .chbtn span{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sky"><div id="sun"></div></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div id="ground"></div>
+  <div id="haze"></div>
+
+  <canvas id="shadowCv"></canvas>
+  <canvas id="glCv"></canvas>
+  <canvas id="swCv"></canvas>
+  <canvas id="fxCv"></canvas>
+  <div id="stage"></div>
+
+  <div id="hud">
+    <h1 id="title"><span class="y">말랑이</span><span class="g">3D</span></h1>
+    <div id="plate">
+      <div id="namechip"><b id="chipName">뚜</b><s id="chipKind">초록 머리 · 베레모</s></div>
+      <div id="meterwrap"><span>말랑</span><div id="meter"><i id="meterFill"></i></div><b id="meterNum">0</b></div>
+    </div>
+    <div id="tools">
+      <button class="tbtn" id="btnSound" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="#22344c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+    </div>
+    <div id="combo"></div>
+    <div id="hint">말랑이를 콕! 누르고 쭉~ 당겨봐<br>두 손가락으로 확대·축소</div>
+  </div>
+
+  <div id="panel">
+    <div id="chars"></div>
+    <div id="mats"></div>
+    <div id="matlabel">— 재질을 골라 손맛이 달라져요 —</div>
+  </div>
+</div>
+<script src="three.min.js"></script>
+<script src="assets.js"></script>
+<script src="engine.js"></script>
+<script src="characters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
