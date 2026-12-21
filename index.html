@@ -100,8 +100,25 @@ body{position:fixed;inset:0}
   box-shadow:0 0 4px rgba(255,207,74,.7)}
 #aimark:after{content:"";position:absolute;left:50%;top:-1px;width:3px;height:5px;margin-left:-1.5px;background:#ffcf4a}
 
+/* ---------- CG · 항공유 HUD ---------- */
+#cgstrip{position:absolute;left:9px;top:calc(134px + env(safe-area-inset-top));max-width:calc(100% - 104px);
+  display:flex;flex-direction:column;gap:1px;font:600 9.5px/1.5 var(--lbl);letter-spacing:.03em;
+  color:#9fb9d0;text-shadow:0 1px 3px #000;pointer-events:none}
+#cgstrip .cgr{display:flex;flex-wrap:wrap;gap:0 9px;white-space:nowrap}
+#cgstrip b{color:#e6f2ff;font-weight:600;font-variant-numeric:tabular-nums}
+#cgstrip b.ft{color:var(--amber)}
+#cgstrip em{font-style:normal;font-weight:700;letter-spacing:.04em}
+#cgstrip em.ok{color:#9fd0ff}
+#cgstrip em.opt{color:var(--green)}
+#cgstrip em.bad{color:var(--red);animation:blink .85s steps(1) infinite}
+#cgstrip .tbar{display:inline-block;width:46px;height:7px;border-radius:4px;background:#121c27;border:1px solid #2a3a4d;
+  overflow:hidden;vertical-align:middle}
+#cgstrip .tbar i{display:block;height:100%;width:0;background:#3fe0a6}
+#cgstrip b.good{color:var(--green)}
+#cgstrip b.warn{color:var(--amber)}
+
 /* warn + hint */
-#warn{position:absolute;left:50%;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%);
+#warn{position:absolute;left:50%;top:calc(214px + env(safe-area-inset-top));transform:translateX(-50%);
   padding:4px 12px;border-radius:5px;font:700 11px/1.25 var(--lbl);letter-spacing:.1em;color:#170404;
   background:var(--red);box-shadow:0 0 16px rgba(255,90,90,.55);white-space:nowrap;
   animation:blink .85s steps(1) infinite;z-index:6}
@@ -192,6 +209,24 @@ body{position:fixed;inset:0}
 .x{width:100%;margin-top:8px;padding:10px;border-radius:9px;border:1px solid #26354a;
   background:transparent;color:#8ba0b6;font:600 11px/1 var(--lbl);letter-spacing:.08em;cursor:pointer}
 
+/* ---------- 항공유 · CG 패널 ---------- */
+.cgrng{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;
+  display:block;touch-action:pan-y;cursor:pointer}
+.cgrng::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1px solid #2b3a4d;
+  background:linear-gradient(90deg,#2c3f57 0,#2c3f57 71.4%,#22845f 71.4%,#2ec48e 85.7%,#a83232 85.7%,#ff5a5a 100%)}
+.cgrng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;
+  border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3cf,#ffb13a 60%,#b26f16);
+  border:2px solid #fff3cf;box-shadow:0 2px 8px rgba(0,0,0,.65)}
+.cgrng::-moz-range-track{height:10px;border-radius:5px;border:1px solid #2b3a4d;background:#2c3f57}
+.cgrng::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#ffb13a;border:2px solid #fff3cf}
+.cgrng:focus-visible{outline:2px solid #5cc8ff;outline-offset:2px}
+.cgscale{display:flex;justify-content:space-between;gap:4px;font:600 8.5px/1.3 var(--lbl);color:#6f859b;letter-spacing:.03em}
+#simSheet .slab2 b{color:#ffd18a;font:400 12px/1 var(--seg);letter-spacing:0}
+.cgtag{margin-left:6px;padding:2px 7px;border-radius:5px;font:700 9px/1.2 var(--lbl);letter-spacing:.05em;
+  background:#233246;color:#bcd3e8;vertical-align:middle}
+.cgtag.opt{background:#12402f;color:#7dffc4}
+.cgtag.bad{background:#4a1414;color:#ff9a9a}
+
 #result{position:fixed;inset:0;z-index:34;display:flex;align-items:center;justify-content:center;
   background:rgba(3,6,10,.85);padding:22px}
 .rcard{width:100%;max-width:330px;background:linear-gradient(#15202c,#0a1017);border:1px solid #3a4a5f;
@@ -238,6 +273,7 @@ body{position:fixed;inset:0}
     <div id="topbar">
       <div id="acinfo"><b id="acName">Cessna 172S</b><span id="acTag">단발 프로펠러 · IO-360</span></div>
       <div id="hbtns">
+        <button class="hbtn" id="btnSim">연료·CG</button>
         <button class="hbtn" id="btnSheet">기종</button>
         <button class="hbtn" id="btnCam">시점</button>
       </div>
@@ -252,13 +288,21 @@ body{position:fixed;inset:0}
     <div id="sstrip">
       <span>AoA <b id="gAoa">0.0</b>°</span>
       <span>FUEL <b id="gFuel">0</b>kg</span>
-      <span>BURN <b id="gBurn">0</b>kg/min</span>
+      <span>BURN <b id="gBurn">0.0</b>kg/min</span>
       <span>THR <b id="gThr">0</b>%</span>
       <span>FLAP <b id="gFlap">UP</b></span>
       <span>GEAR <b id="gGear">UP</b></span>
     </div>
 
     <div id="navline">목적지 <b id="nDist">18.0</b> km · <span id="nBrg">직진</span> · <span class="gl" id="nGs">3° 활공로 준비</span></div>
+
+    <div id="cgstrip">
+      <div class="cgr"><span>연료 <b class="ft" id="gFuelType">Jet A-1</b></span><span>CG <b id="gCg">30.0</b>% <em id="gCgStat" class="opt">최적 후방</em></span></div>
+      <div class="cgr"><span>수평미익 하향력 <span class="tbar"><i id="gTailBar"></i></span> <b id="gTail">0.0</b> kN <span id="gTailDir">아래로</span> <b id="gTailPct">0.0</b>%</span></div>
+      <div class="cgr"><span>필요 양력 <b id="gLreq">0.0</b> kN</span><span>유도항력 <b id="gDi">0.0</b> kN</span></div>
+      <div class="cgr"><span>CO₂ 누적 <b id="gCo2">0.0</b> kg</span><span><b id="gCo2r">0.0</b> kg/h</span></div>
+      <div class="cgr"><span>전방 CG 8% 대비</span><span>연료 <b id="gSaveF">–</b></span><span>CO₂ <b id="gSaveC">–</b></span></div>
+    </div>
 
     <div id="ai">
       <div id="aiball">
@@ -312,16 +356,46 @@ body{position:fixed;inset:0}
         <button data-start="air3000">접근 3,000ft</button>
         <button data-start="air35000">순항 35,000ft</button>
       </div>
-      <span class="slab2">연료</span>
+      <span class="slab2">연료량 (에너지 등가 기준)</span>
       <div class="grid4" id="fuelGrid">
         <button data-fuel="1">100%</button><button data-fuel="0.5">50%</button>
         <button data-fuel="0.2">20%</button><button data-fuel="0.05">5%</button>
       </div>
       <span class="slab2">조작</span>
       <p class="help">왼쪽 스틱: 상하=피치, 좌우=롤(지상에서는 조향) · 오른쪽 세로바: 스로틀, MAX · FLAP / GEAR / BRK / 배속 / CAM.<br>
+        상단 <b>연료·CG</b> 버튼: 항공유 종류(Jet A-1·SAF·수소·전기 하이브리드)와 무게중심(CG) 설정. CG가 앞이면 기수가 무거워 스틱을 더 당겨야 하고, 32%를 넘으면 기수가 들리며 불안정해집니다.<br>
         PC: W·S 피치, A·D 롤, Q·E 러더, Shift·Ctrl 스로틀, F 플랩, G 기어, B 브레이크, C 시점.</p>
       <button class="go" id="sheetGo">적용하고 다시 시작</button>
       <button class="x" id="sheetX">닫기</button>
+    </div>
+  </div>
+
+  <div class="backdrop hide" id="simSheet">
+    <div class="sheet">
+      <h3>항공유 · 무게중심(CG) 실험</h3>
+      <span class="slab2">항공유 선택</span>
+      <div class="grid4" id="fuelTypeGrid">
+        <button data-ft="jet">Jet A-1<em>기존 항공유</em></button>
+        <button data-ft="saf">SAF<em>지속가능 항공연료</em></button>
+        <button data-ft="h2">수소 H₂<em>비행 중 CO₂ 0</em></button>
+        <button data-ft="ehyb">전기 하이브리드<em>항공유 + 배터리</em></button>
+      </div>
+      <div class="spec" id="fuelInfo"></div>
+
+      <span class="slab2">무게중심(CG) 위치 — <b id="cgVal">30.0 % MAC</b><span class="cgtag opt" id="cgTag">최적 후방</span></span>
+      <input type="range" id="cgRange" class="cgrng" min="8" max="36" step="0.5" value="30" aria-label="무게중심 위치 %MAC">
+      <div class="cgscale"><span>8% 전방 한계</span><span>28–32% 최적</span><span>32%+ 경고</span><span>36%</span></div>
+      <div class="grid4" id="cgPresets" style="margin-top:6px">
+        <button data-cg="8">전방 한계<em>8% MAC</em></button>
+        <button data-cg="20">중앙<em>20% MAC</em></button>
+        <button data-cg="30">최적 후방<em>30% MAC</em></button>
+        <button data-cg="34">한계 초과<em>34% MAC</em></button>
+      </div>
+      <div class="spec" id="cgInfo"></div>
+      <p class="help">CG가 기준점(32% MAC)보다 앞이면 꼬리 날개(수평미익)가 아래로 더 세게 눌러야 해서(하향력 T), 주익은 무게와 T를 합친 양력(L = W + T)을 내야 합니다. 유도항력은 양력의 제곱에 비례(Dᵢ ∝ L²)하므로 커지고, 여기에 꼬리 날개 트림 항력(미익 유도항력 + 다운워시 경사 + 조종면 편향)이 더해져 같은 속도에서도 연료·CO₂가 늘어납니다. HUD의 '전방 CG 8% 대비'는 같은 조건에서 CG가 전방 한계 8%였을 때와 비교한 연료·CO₂ 차이(%)입니다.<br>
+        조종감: CG가 앞이면 기수를 숙이는 피치 다운 모멘트가 걸려 같은 자세를 유지하려면 스틱을 더 당겨야 하고(기수 무겁게 느껴짐), 32%를 넘으면 기수가 들리며 피치 반응이 과민하고 불안정해집니다(안정성 경고).</p>
+      <button class="go" id="simGo">이 설정으로 다시 시작</button>
+      <button class="x" id="simX">닫기</button>
     </div>
   </div>
 
@@ -366,7 +440,7 @@ function isa(h){
 var AC = {
   c172:{ id:'c172', name:'Cessna 172S Skyhawk', short:'C172',
     tag:'단발 프로펠러 · Lycoming IO-360 180hp',
-    len:8.28, span:11.0, S:16.3, oew:744, mtow:1157, maxFuel:144,
+    len:8.28, span:11.0, S:16.3, mac:1.49, tailArm:4.6, tailSpan:3.5, oew:744, mtow:1157, maxFuel:144,
     engine:'piston', Pmax:134000, eta:0.78, Tstatic:2850, bsfc:0.24, idle:1.5,
     CL0:0.16, CLa:4.6, aStall:17,
     CD0:0.032, k:0.060, gearCD:0.004, gearFixed:true,
@@ -383,7 +457,7 @@ var AC = {
 
   b738:{ id:'b738', name:'Boeing 737-800', short:'B738',
     tag:'중단거리 쌍발 제트 · CFM56-7B27',
-    len:39.5, span:35.8, S:124.6, oew:41413, mtow:79015, maxFuel:20890,
+    len:39.5, span:35.8, S:124.6, mac:3.96, tailArm:17.5, tailSpan:14.35, oew:41413, mtow:79015, maxFuel:20890,
     engine:'jet', Tmax:242800, tsfc:1.43e-5, tsfcAB:0, idle:320,
     CL0:0.05, CLa:4.9, aStall:15,
     CD0:0.021, k:0.038, gearCD:0.020, gearFixed:false,
@@ -400,7 +474,7 @@ var AC = {
 
   a359:{ id:'a359', name:'Airbus A350-900', short:'A359',
     tag:'장거리 대형 여객기 · Trent XWB-84',
-    len:66.8, span:64.75, S:442, oew:142400, mtow:268000, maxFuel:108330,
+    len:66.8, span:64.75, S:442, mac:7.65, tailArm:25.0, tailSpan:19.5, oew:142400, mtow:268000, maxFuel:108330,
     engine:'jet', Tmax:749000, tsfc:1.16e-5, tsfcAB:0, idle:420,
     CL0:0.05, CLa:5.2, aStall:15,
     CD0:0.018, k:0.042, gearCD:0.019, gearFixed:false,
@@ -417,7 +491,7 @@ var AC = {
 
   f16c:{ id:'f16c', name:'F-16C Fighting Falcon', short:'F-16',
     tag:'초음속 전투기 · F110-GE-129',
-    len:15.06, span:9.96, S:27.87, oew:8573, mtow:19187, maxFuel:3175,
+    len:15.06, span:9.96, S:27.87, mac:3.10, tailArm:4.6, tailSpan:5.64, oew:8573, mtow:19187, maxFuel:3175,
     engine:'jet', Tmax:76300, tsfc:1.6e-5, tsfcAB:4.1e-5, idle:600, TmaxAB:131000,
     CL0:0.05, CLa:4.0, aStall:25,
     CD0:0.018, k:0.112, gearCD:0.013, gearFixed:false,
@@ -432,6 +506,107 @@ var AC = {
       '최대 마하':'2.05','실용상승한도':'50,000 ft','최대 G':'+9 / −3'},
     note:'F110-GE-129 장착 Block 50 제원 · AB 연료소모 약 24,000 kg/h' }
 };
+
+/* ==================== 항공유(연료) 데이터 · CG 모델 ==================== */
+/* co2: 연소·생애주기 기준 kg CO₂ / kg 연료 · energy: MJ/kg · burnMul: 같은 추력에서 질량 연료소모 배수
+   capMul: 같은 에너지 용량의 연료 질량 환산 · tankFrac: 탱크·단열 구조 질량(연료 질량 대비) · battFrac: 배터리 질량(MTOW 대비) */
+var FUELS = {
+  jet:  { id:'jet',  name:'Jet A-1', short:'Jet A-1', tag:'기존 항공유(케로신)',
+    co2:3.16, energy:43.0, burnMul:1.00, capMul:1.00, tankFrac:0, battFrac:0,
+    note:'기존 항공유 · CO₂ 3.16 kg/kg · 에너지 43 MJ/kg' },
+  saf:  { id:'saf',  name:'SAF (지속가능 항공연료)', short:'SAF', tag:'폐식용유·식물성 원료·바이오매스',
+    co2:0.632, energy:43.0, burnMul:1.00, capMul:1.00, tankFrac:0, battFrac:0,
+    note:'생애주기 기준 약 80% 감축(0.63 kg CO₂/kg) · 기존 엔진 그대로 사용 가능(드롭인) · 가격이 비싸고 생산량 부족' },
+  h2:   { id:'h2',   name:'수소 연료 (H₂)', short:'수소 H₂', tag:'액체수소 · 비행 중 CO₂ 0',
+    co2:0, energy:120.0, burnMul:43.0/120.0, capMul:43.0/120.0, tankFrac:0.30, battFrac:0,
+    note:'비행 중 CO₂ 대신 물이 생성됨 · 에너지 120 MJ/kg(질량 소모 ×0.36, 에너지 등가) · 탱크·단열 질량 30% 가산 · 탱크 부피가 매우 크고 폭발 위험 관리 필요' },
+  ehyb: { id:'ehyb', name:'전기 하이브리드', short:'전기 하이브리드', tag:'Jet A-1 + 배터리·전기 모터',
+    co2:3.16, energy:43.0, burnMul:0.70, capMul:1.00, tankFrac:0, battFrac:0.03,
+    note:'전기 모터가 추력의 30%를 분담한다고 가정(항공유 소모 ×0.70 → CO₂ −30%) · 배터리 질량을 MTOW의 3%로 가정 · 아직 개발이 부족함' }
+};
+var CG_X0 = 32;                         /* 수평미익 무하중 CG (% MAC) — 간이 모델 */
+var CG_FWD = 8, CG_AFT = 32, CG_OPT = 28;   /* 허용 8–32 % MAC · 최적 후방 28–32 % MAC */
+var CG_NP = 40;                         /* 중립점 NP (% MAC) */
+
+function cgStatus(pct){
+  if(pct > CG_AFT + 0.001) return { key:'bad', label:'후방 한계 초과' };
+  if(pct >= CG_OPT) return { key:'opt', label:'최적 후방' };
+  return { key:'ok', label:'허용 범위' };
+}
+/* 수평미익 하향력 T (N, +면 아래로 누르는 힘) = W · (X0 − CG)/100 · MAC / 수평미익 지레팔 */
+function trimTailForce(Wt, cgPct, a){
+  a = a || ac;
+  return Wt * (CG_X0 - cgPct)/100 * a.mac / a.tailArm;
+}
+
+/* ---- CG 피치 모멘트 · 꼬리 날개 트림 항력 (교육용 간이 모델) ----
+   CG가 기준점(32% MAC)보다 앞이면 기수를 숙이는 피치 다운 모멘트가 걸리고,
+   같은 자세·속도를 유지하려면 엘리베이터를 더 당겨야 한다(기수가 무겁게 느껴짐).
+   CG가 허용 한계(32%)를 넘으면 기수가 들리는 모멘트와 함께 정적 안정이 무너져 과민·불안정해진다. */
+var CG_MOM_K = 0.233;                   /* 전방 한계(8%)에서 트림 받음각 이동 약 −2°가 되는 모멘트 세기 */
+var CG_TRIM_K = 2.8;                    /* 꼬리 날개 트림 항력 보정계수 (B738 순항 8% vs 30% 연료·CO₂ 약 5.5~7% 차이에 맞춘 값) */
+
+/* CG 피치 모멘트(피치 각속도 명령 바이어스, rad/s) — +면 기수 들림, −면 기수 숙임 */
+function cgPitchBias(a, cgPct){
+  a = a || ac;
+  var d = (CG_X0 - cgPct)/100;          /* + 앞쪽 */
+  var k = a.stabP*CG_MOM_K;
+  if(d >= 0) return -k*d;               /* 전방: 기수를 숙이는 피치 다운 모멘트 */
+  return -k*d*4;                        /* 32% 초과: 기수를 드는 모멘트(4배) */
+}
+/* 전방 CG일수록 정적으로 더 안정(피치 응답이 둔하고 묵직) · 후방 한계에 가까울수록 안정 여유 감소 */
+function cgStabFactor(cgPct){
+  if(cgPct < 30) return 1 + 0.6*(30 - cgPct)/(30 - CG_FWD);
+  return clamp((CG_NP - cgPct)/10, 0.15, 1);
+}
+function cgRespFactor(cgPct){           /* 피치 조종 반응 배수 — 전방은 완만(무거움), 후방 초과는 과민 */
+  if(cgPct < 30) return Math.max(0.75, 1 - 0.2*(30 - cgPct)/(30 - CG_FWD));
+  if(cgPct > CG_AFT) return 1 + 0.5*(cgPct - CG_AFT)/4;
+  return 1 + 0.05*(cgPct - 30)/2;
+}
+/* 트림 받음각 이동량(rad) = 피치 모멘트 ÷ 안정 강성 (스틱을 놓았을 때 평형 받음각이 옮겨가는 양) */
+function cgTrimShift(a, cgPct){
+  a = a || ac;
+  var stab = a.stabP*cgStabFactor(cgPct);
+  if(cgPct > CG_AFT + 0.001) stab = Math.max(0.3*a.stabP, stab);
+  return cgPitchBias(a, cgPct)/stab;
+}
+/* 꼬리 날개 트림 항력(N): 유도항력(T²/q) + 다운워시 경사(|T|·ε, ε는 양력계수∝받음각에 비례) + 엘리베이터 편향 항력 */
+function tailTrimDrag(a, T, qb, CL){
+  var at = Math.abs(T);
+  if(at < 0.5 || qb < 1) return 0;
+  var ARw = a.span*a.span/a.S;
+  var eps = 2*Math.abs(CL)/(Math.PI*ARw);
+  var bt = a.tailSpan || a.span*0.4;
+  var Dind = T*T/(qb*Math.PI*0.75*bt*bt);
+  var Ddw  = at*eps;
+  var Ddef = 0.5*T*T/(qb*a.S);
+  return CG_TRIM_K*(Dind + Ddw + Ddef);
+}
+/* CG 트림 때문에 추가로 드는 항력 (T=0 기준 대비)
+   dWing: 주익이 L=W+T를 내느라 늘어난 유도항력 Dᵢ∝L² · dTail: 꼬리 날개 트림 항력 */
+function cgExtraDrag(a, Wt, cgPct, qb, CL, cdiBase){
+  var T = trimTailForce(Wt, cgPct, a);
+  var kT = T/Math.max(Wt, 1);
+  var dWing = qb*a.S*cdiBase*((1+kT)*(1+kT) - 1);
+  var dTail = tailTrimDrag(a, T, qb, CL);
+  return { T:T, dWing:dWing, dTail:dTail, total:dWing+dTail };
+}
+/* 연료 소모를 기본분(스로틀·추력)과 CG 트림 항력분으로 나눠 계산 (kg/s) */
+function fuelFlowParts(a, F, V, thr, T, rho, dTrimD, ab){
+  var flowBase, flowTrim;
+  if(a.engine === 'piston'){
+    var Psh = a.Pmax*(rho/1.225)*thr;
+    flowBase = Math.max(a.idle, Psh/1000*a.bsfc)/3600;
+    flowTrim = (dTrimD*V/Math.max(0.05, a.eta)/1000*a.bsfc)/3600;
+  } else {
+    var tsfc = (a.tsfcAB && ab) ? a.tsfcAB : a.tsfc;
+    flowBase = Math.max(a.idle/3600, T*tsfc*(1 + 0.6*(1-thr)));
+    flowTrim = dTrimD*tsfc*(1 + 0.6*(1-thr));
+  }
+  flowBase *= F.burnMul; flowTrim *= F.burnMul;
+  return { base:flowBase, trim:flowTrim, total:flowBase+flowTrim };
+}
 
 /* ==================== aerodynamics ==================== */
 function aeroCoeffs(a, alphaDeg, flapIdx, gear, h, mach){
@@ -452,14 +627,15 @@ function aeroCoeffs(a, alphaDeg, flapIdx, gear, h, mach){
   if(h >= 0 && h < a.span*1.2){
     ge = 1 - 0.32*Math.exp(-h/(a.span*0.22));
   }
+  var CDi = a.k*CL*CL*ge;
   var CD = a.CD0 + dCD + ((a.gearFixed || gear) ? a.gearCD : 0);
-  CD += a.k*CL*CL*ge;
+  CD += CDi;
   if(stall) CD += 0.11*sev;
   if(a.mmo && mach > a.mdd){
     var tt = (mach - a.mdd)/0.05;
     CD += a.wave*(1 - Math.exp(-tt*tt));
   }
-  return { CL:CL, CD:CD, stall:stall, sev:sev, stallA:stallA, CLmax:CLmax };
+  return { CL:CL, CD:CD, CDi:CDi, stall:stall, sev:sev, stallA:stallA, CLmax:CLmax };
 }
 
 function thrustOf(a, s, thr, ab, rho, V, mach){
@@ -1887,7 +2063,7 @@ function softFrame(dt){
 var S = null;
 var curId = 'c172', ac = AC.c172;
 var camMode = 0, timeScale = 1, paused = false;
-var cfg = { start:'ground', fuel:1 };
+var cfg = { start:'ground', fuel:1, fuelType:'jet', cg:30 };
 var gearPos = 1, wheelSpin = 0, propSpin = 0;
 var inp = { pitch:0, roll:0, yaw:0, throttle:0, brake:false, ab:false };
 var keys = {};
@@ -1916,6 +2092,8 @@ function resetFlight(opts){
   opts = opts || {};
   var start = opts.start || cfg.start;
   var fuelF = opts.fuel != null ? opts.fuel : cfg.fuel;
+  if(opts.fuelType) cfg.fuelType = opts.fuelType;
+  if(opts.cg != null) cfg.cg = opts.cg;
   ac = AC[curId];
 
   if(MODEL){
@@ -1930,13 +2108,19 @@ function resetFlight(opts){
   scene.add(MODEL.group);
   scene.add(MODEL.shadow);
 
-  var fuel = ac.maxFuel*fuelF;
+  var F = FUELS[cfg.fuelType] || FUELS.jet;
+  var cgPct = clamp(cfg.cg != null ? cfg.cg : 30, CG_FWD, 36);
+  var fuel = ac.maxFuel*fuelF*F.capMul;   /* 에너지 등가 연료량 (kg) */
+  var structMass = ac.oew + (F.tankFrac ? F.tankFrac*fuel : 0) + (F.battFrac ? F.battFrac*ac.mtow : 0);
   S = {
     pos: new THREE.Vector3(0, 0, -70),
     vel: new THREE.Vector3(),
     quat: new THREE.Quaternion(),
     rate: { p:0, y:0, r:0 },
-    fuel: fuel, mass: ac.oew + fuel,
+    fuel: fuel, fuelCap: fuel, struct: structMass, mass: structMass + fuel,
+    fuelType: F.id, cgPct: cgPct,
+    co2: 0, co2Rate: 0, trimT: 0, Lreq: 0, Di: 0,
+    flowBase: 0, trimFlowK: 0, cdiBase: 0, cdOther: 0.021,
     flapIdx: 0, gear: ac.gearFixed, ab: false,
     onGround: true, crashed: false, stalled: false,
     gSpeed: 0, gYaw: 0, gPitch: 0,
@@ -1974,14 +2158,16 @@ function resetFlight(opts){
     var atm0 = isa0(alt);
     var aDeg = start === 'air3000' ? 1.6 : 4.5;
     var co0 = aeroCoeffs(ac, aDeg, S.flapIdx, S.gear, alt, 0);
-    var V0 = Math.sqrt(2*(ac.oew+fuel)*G0/(atm0.rho*ac.S*Math.max(0.2, co0.CL)));
+    var V0 = Math.sqrt(2*(structMass+fuel)*G0/(atm0.rho*ac.S*Math.max(0.2, co0.CL)));
     V0 = clamp(V0, 30, start === 'air35000' ? 250 : 90);
     S.vel.set(0, 0, -V0);
     S.trimAlpha = aDeg*D2R;
     inp.throttle = start === 'air35000' ? 0.74 : 0.36;
     S.rate.p = 0;
   }
-  S.mass = ac.oew + S.fuel;
+  S.mass = S.struct + S.fuel;
+  S.trimT = trimTailForce(S.mass*G0, S.cgPct);
+  S.Lreq = S.mass*G0 + S.trimT;
   gearPos = S.gear ? 1 : 0;
   updateTypeUI();
   syncThrUI();
@@ -2028,6 +2214,7 @@ function stepPhysics(dt){
 
   /* ---------------- fuel / thrust ---------------- */
   var mach = 0, T = 0, flow = 0;
+  var F = FUELS[s.fuelType] || FUELS.jet;
 
   if(s.onGround){
     /* ================= GROUND ================= */
@@ -2035,20 +2222,24 @@ function stepPhysics(dt){
     var qb = 0.5*atm.rho*V*V;
     var co = aeroCoeffs(ac, s.gPitch*R2D, s.flapIdx, s.gear, 0, 0);
     var Lg = qb*ac.S*co.CL;
-    var Dg = qb*ac.S*co.CD;
+    /* CG 트림: 수평미익 하향력만큼 주익이 더 큰 양력을 내야 하고 유도항력은 양력²에 비례 (W 기준 비율) */
+    var trimTg = trimTailForce(Wt, s.cgPct);
+    var kTg = trimTg/Math.max(Wt, 1);
+    var trimMulG = (1 + kTg)*(1 + kTg);
+    var Dg = qb*ac.S*((co.CD - co.CDi) + co.CDi*trimMulG);
     T = thrustOf(ac, s, inp.throttle, inp.ab, atm.rho, V, 0);
 
     /* fuel */
-    if(ac.engine === 'piston'){
-      var P = ac.Pmax*(atm.rho/1.225)*inp.throttle;
-      flow = Math.max(ac.idle, P/1000*ac.bsfc)/3600;
-    } else {
-      flow = Math.max(ac.idle/3600, T*ac.tsfc*(1 + 0.6*(1-inp.throttle)));
-    }
+    var dTrimDg = qb*ac.S*(co.CDi*trimMulG - co.CDi);
+    var ffG = fuelFlowParts(ac, F, V, inp.throttle, T, atm.rho, dTrimDg, false);
+    flow = ffG.total;
+    s.flowBase = ffG.base; s.trimFlowK = dTrimDg > 0.01 ? ffG.trim/dTrimDg : 0;
     if(s.fuel <= 0) flow = 0;
     s.flow = flow*3600;
+    s.co2Rate = s.flow*F.co2;
     s.fuel = Math.max(0, s.fuel - flow*dt);
-    s.mass = ac.oew + s.fuel;
+    s.co2 += flow*dt*F.co2;
+    s.mass = s.struct + s.fuel;
     Wt = s.mass*G0; s.W = Wt;
 
     var N = Math.max(0, Wt - Lg);
@@ -2081,7 +2272,8 @@ function stepPhysics(dt){
     s.ias = s.gSpeed*Math.sqrt(atm.rho/1.225)*KT;
     s.alpha = s.gPitch; s.beta = 0; s.mach = s.gSpeed/aSnd;
     s.CL = co.CL; s.CD = co.CD; s.L = Lg; s.D = Dg; s.Tf = T;
-    s.vs = 0; s.qbar = qb;
+    s.vs = 0; s.qbar = qb; s.cdiBase = co.CDi;
+    s.trimT = trimTg; s.Lreq = Wt + trimTg; s.Di = qb*ac.S*co.CDi*trimMulG;
     s.gLoad = N/Math.max(Wt, 1);
     s.stalled = false;
 
@@ -2111,31 +2303,44 @@ function stepPhysics(dt){
 
   var qb = 0.5*atm.rho*Vv*Vv;
   var L = qb*ac.S*co.CL;
-  var CDt = co.CD + ((inp.brake && !ac.gearFixed) ? 0.020 : 0);
+  /* CG 트림: 수평미익 하향력 T만큼 주익 양력이 (W+T)/W 배 커지고 유도항력은 그 제곱에 비례해 커진다 (Dᵢ∝L²).
+     여기에 꼬리 날개 트림 항력을 더한다(유도항력 + 다운워시 경사 + 엘리베이터 편향 항력) */
+  var trimT = trimTailForce(Wt, s.cgPct);
+  var kT = trimT/Math.max(Wt, 1);
+  var trimMul = (1 + kT)*(1 + kT);
+  var CDiT = co.CDi*trimMul;
+  var cgEx = cgExtraDrag(ac, Wt, s.cgPct, qb, co.CL, co.CDi);
+  var CDt = (co.CD - co.CDi) + CDiT + cgEx.dTail/Math.max(qb*ac.S, 1) + ((inp.brake && !ac.gearFixed) ? 0.020 : 0);
   var D = qb*ac.S*CDt;
 
   T = thrustOf(ac, s, inp.throttle, inp.ab, atm.rho, Vv, mach);
 
-  if(ac.engine === 'piston'){
-    var Psh = ac.Pmax*(atm.rho/1.225)*inp.throttle;
-    flow = Math.max(ac.idle, Psh/1000*ac.bsfc)/3600;
-  } else {
-    var tsfc = (ac.tsfcAB && inp.ab) ? ac.tsfcAB : ac.tsfc;
-    flow = Math.max(ac.idle/3600, T*tsfc*(1 + 0.6*(1-inp.throttle)));
-  }
+  /* CG 트림 항력(ΔD)을 극복하려면 같은 속도에서도 추력이 그만큼 더 필요하다 → 연료 소모에 가산 */
+  var dTrimD = cgEx.total;
+  var ff = fuelFlowParts(ac, F, Vv, inp.throttle, T, atm.rho, dTrimD, inp.ab);
+  flow = ff.total;
+  s.flowBase = ff.base; s.trimFlowK = dTrimD > 0.01 ? ff.trim/dTrimD : 0;
   if(s.fuel <= 0) flow = 0;
   s.flow = flow*3600;
+  s.co2Rate = s.flow*F.co2;
   s.fuel = Math.max(0, s.fuel - flow*dt);
-  s.mass = ac.oew + s.fuel;
+  s.co2 += flow*dt*F.co2;
+  s.mass = s.struct + s.fuel;
   Wt = s.mass*G0; s.W = Wt;
 
   /* lift perpendicular to the relative wind, in the symmetry plane */
   liftDir.crossVectors(rgt, vhat);
   if(liftDir.lengthSq() < 1e-6) liftDir.copy(upv); else liftDir.normalize();
 
-  /* --- pitch: pilot rate command + static stability about the trim AoA --- */
+  /* --- pitch: 조종간 속도 명령 + CG 피치 모멘트 + 정적 안정성 ---
+     CG가 32%보다 앞이면 기수를 숙이는 피치 다운 모멘트가 걸려(같은 자세를 유지하려면 스틱을 더 당겨야 함),
+     32%를 넘으면 기수가 들리며 정적 안정이 무너져(음의 안정) 피치 반응이 과민하고 불안정해진다. */
   var auth = clamp(Vv/(ac.Vr*0.5144*1.25), 0.28, 1.0);
-  var pTarget = inp.pitch*ac.pitchRate*D2R*auth - ac.stabP*(alpha - s.trimAlpha);
+  var cgBias = cgPitchBias(ac, s.cgPct);
+  var stabEff = ac.stabP*cgStabFactor(s.cgPct);
+  var overCg = Math.max(0, s.cgPct - CG_AFT);
+  var cgUnst = overCg > 0 ? ac.stabP*1.5*(overCg/4) : 0;
+  var pTarget = inp.pitch*ac.pitchRate*D2R*auth*cgRespFactor(s.cgPct) + cgBias - (stabEff - cgUnst)*(alpha - s.trimAlpha);
   if(co.stall) pTarget -= 2.2*co.sev;
   s.rate.p += (pTarget - s.rate.p)*Math.min(1, dt/0.16);
   /* --- roll --- */
@@ -2163,13 +2368,16 @@ function stepPhysics(dt){
   s.accel = accV.length()*Math.sign(accV.dot(fwd) || 1);
   s.ias = s.V*Math.sqrt(atm.rho/1.225)*KT;
   s.alpha = alpha; s.beta = beta; s.mach = s.V/aSnd;
-  s.CL = co.CL; s.CD = CDt; s.L = L; s.D = D; s.Tf = T; s.qbar = qb;
+  s.CL = co.CL; s.CD = CDt; s.L = L; s.D = D; s.Tf = T; s.qbar = qb; s.cdiBase = co.CDi;
+  s.cdOther = (co.CD - co.CDi) + ((inp.brake && !ac.gearFixed) ? 0.020 : 0);
+  s.trimT = trimT; s.Lreq = Wt + trimT; s.Di = qb*ac.S*CDiT;
   s.stalled = co.stall;
   s.gLoad = (L + T*Math.sin(alpha))/Math.max(Wt, 1);
 
-  /* auto-trim drifting toward the current AoA — hands-off holds the path */
-  if(Math.abs(inp.pitch) < 0.06){
-    s.trimAlpha += (clamp(alpha, -0.12, 0.32) - s.trimAlpha)*Math.min(1, dt/3.5);
+  /* auto-trim drifting toward the current AoA — hands-off holds the path (CG 트림 이동분은 빼고 추종) */
+  if(Math.abs(inp.pitch) < 0.06 && s.cgPct <= CG_AFT + 0.001){
+    var trimTgt = clamp(alpha, -0.12, 0.32) - cgTrimShift(ac, s.cgPct);
+    s.trimAlpha += (trimTgt - s.trimAlpha)*Math.min(1, dt/3.5);
     s.trimAlpha = clamp(s.trimAlpha, -0.08, 0.34);
   }
 
@@ -2409,6 +2617,9 @@ var $ = function(id){ return document.getElementById(id); };
 var elAlt=$('gAlt'), elIas=$('gIas'), elVsi=$('gVsi'), elAoa=$('gAoa'), elFuel=$('gFuel'),
     elBurn=$('gBurn'), elThr=$('gThr'), elFlap=$('gFlap'), elGear=$('gGear'),
     elWarn=$('warn'), elPhase=$('phase'), elHint=$('hint'), elNavD=$('nDist'), elNavB=$('nBrg'), elNavG=$('nGs');
+var elFuelType=$('gFuelType'), elCg=$('gCg'), elCgStat=$('gCgStat'), elCo2=$('gCo2'), elCo2r=$('gCo2r'),
+    elTail=$('gTail'), elLreq=$('gLreq'), elDi=$('gDi'),
+    elTailBar=$('gTailBar'), elTailDir=$('gTailDir'), elTailPct=$('gTailPct'), elSaveF=$('gSaveF'), elSaveC=$('gSaveC');
 
 var warnTimer = 0, warnText = '', warnSoft = false;
 function flash(msg, ms){ warnText = msg; warnTimer = ms || 1800; warnSoft = true; }
@@ -2436,16 +2647,54 @@ function hudNow(){
   elVsi.textContent = (vs > 0 ? '+' : '') + vs;
   elAoa.textContent = ((S.onGround ? S.gPitch : S.alpha)*R2D).toFixed(1);
   elFuel.textContent = Math.round(S.fuel);
-  elBurn.textContent = Math.round(S.flow/60);
+  elBurn.textContent = (S.flow/60).toFixed(1);
   elThr.textContent = Math.round(inp.throttle*100);
   elFlap.textContent = flapLabel(S.flapIdx);
   elGear.textContent = ac.gearFixed ? '고정' : (S.gear ? 'DOWN' : 'UP');
 
-  elFuel.classList.toggle('warn', S.fuel < ac.maxFuel*0.12);
+  /* 항공유 · CG · 유도항력 · CO₂ */
+  var Fh = FUELS[S.fuelType] || FUELS.jet;
+  elFuelType.textContent = Fh.short;
+  elCg.textContent = S.cgPct.toFixed(1);
+  var cgS = cgStatus(S.cgPct);
+  elCgStat.textContent = cgS.label;
+  elCgStat.className = cgS.key;
+  elCo2.textContent = S.co2 < 100 ? S.co2.toFixed(1) : Math.round(S.co2).toLocaleString();
+  elCo2r.textContent = S.co2Rate < 100 ? S.co2Rate.toFixed(1) : Math.round(S.co2Rate).toLocaleString();
+  elTail.textContent = (S.trimT/1000).toFixed(1);
+  elLreq.textContent = (S.Lreq/1000).toFixed(1);
+  elDi.textContent = (S.Di/1000).toFixed(1);
+
+  /* 수평미익 하향력 미니 게이지 (전방 한계 8%의 하향력을 100% 눈금으로) */
+  var wNow = S.W || (S.mass*G0);
+  var tRef8 = Math.abs(trimTailForce(wNow, CG_FWD));
+  var tFrac = tRef8 > 1 ? clamp(Math.abs(S.trimT)/tRef8, 0, 1) : 0;
+  elTailBar.style.width = (tFrac*100).toFixed(0) + '%';
+  elTailBar.style.background = S.trimT < 0 ? '#ff5a5a' : (tFrac > 0.66 ? '#ffb13a' : (tFrac > 0.2 ? '#ffd166' : '#3fe0a6'));
+  elTailDir.textContent = S.trimT < 0 ? '위로' : '아래로';
+  elTailPct.textContent = (Math.abs(S.trimT)/Math.max(wNow, 1)*100).toFixed(1);
+
+  /* 전방 CG 8% 대비 연료·CO₂ 절감률 (같은 속도·추력 여건에서 CG 트림 항력만 바꿔 비교) */
+  if(!S.onGround && S.qbar > 50 && S.cdiBase > 0 && S.trimFlowK > 0){
+    var ref8 = cgExtraDrag(ac, wNow, CG_FWD, S.qbar, S.CL, S.cdiBase);
+    var flow8 = (S.flowBase + ref8.total*S.trimFlowK)*3600;
+    var deltaF = flow8 > 1e-6 ? (S.flow/flow8 - 1)*100 : 0;
+    if(Math.abs(deltaF) < 0.05) deltaF = 0;
+    var txtF = (deltaF > 0 ? '+' : (deltaF < 0 ? '-' : '')) + Math.abs(deltaF).toFixed(1) + '%';
+    elSaveF.textContent = txtF;
+    elSaveF.className = deltaF < -0.05 ? 'good' : (deltaF > 0.05 ? 'warn' : '');
+    if(Fh.co2 > 0){ elSaveC.textContent = txtF; elSaveC.className = elSaveF.className; }
+    else { elSaveC.textContent = '–'; elSaveC.className = ''; }
+  } else {
+    elSaveF.textContent = '–'; elSaveF.className = '';
+    elSaveC.textContent = '–'; elSaveC.className = '';
+  }
+
+  elFuel.classList.toggle('warn', S.fuel < S.fuelCap*0.12);
   elAoa.classList.toggle('warn', S.stalled);
   $('gIas').parentNode.classList.toggle('bad', S.ias > ac.vne || (ac.mmo && S.mach > ac.mmo));
   $('gAoa').parentNode.classList.toggle('bad', S.stalled);
-  $('gFuel').parentNode.classList.toggle('bad', S.fuel < ac.maxFuel*0.12);
+  $('gFuel').parentNode.classList.toggle('bad', S.fuel < S.fuelCap*0.12);
 
   /* navigation */
   var ti = targetInfo();
@@ -2483,7 +2732,8 @@ function hudNow(){
       else if(!S.onGround && !ac.gearFixed && !S.gear && S.pos.y < 220 && S.vs < 0){ w = 'GEAR UP · 기어 미전개'; }
       else if(S.onGround && S.gSpeed > 6 && !runwayAt(S.pos.x, S.pos.z)){ w = '활주로 이탈 · OFF RUNWAY'; soft = true; }
       else if(S.fuel <= 0.01){ w = 'FUEL OUT · 엔진 정지'; }
-      else if(S.fuel < ac.maxFuel*0.12){ w = 'LOW FUEL · 연료 부족'; soft = true; }
+      else if(S.fuel < S.fuelCap*0.12){ w = 'LOW FUEL · 연료 부족'; soft = true; }
+      else if(S.cgPct > CG_AFT + 0.001){ w = 'CG 후방 한계 초과 · 안정성 경고'; soft = true; }
       else if(!S.onGround && S.vs < -8 && S.pos.y < 120){ w = 'SINK RATE · 강하율'; }
     }
     if(w){ elWarn.textContent = w; elWarn.classList.remove('hide'); elWarn.classList.toggle('soft', soft); }
@@ -2738,6 +2988,113 @@ $('rRetry').addEventListener('click', function(){
   else resetFlight({ start:'air3000' });
 });
 
+/* ==================== 항공유 · CG 실험 패널 ==================== */
+var simSel = { ft: 'jet', cg: 30 };
+/* CG별 피치 특성 안내 — 전방은 기수 무거움(스틱을 더 당겨야 유지), 후방 한계 초과는 과민·불안정 */
+function cgPitchFeel(a, cgPct){
+  if(cgPct > CG_AFT + 0.001) return '기수 들림 · 피치 과민·불안정';
+  var shift = cgTrimShift(a, cgPct);
+  if(Math.abs(shift) < 0.0008) return '중립 (트림 상태)';
+  var need = a.stabP*cgStabFactor(cgPct)*Math.abs(shift)/(a.pitchRate*D2R*cgRespFactor(cgPct));
+  var pct = Math.round(need*100);
+  if(shift < 0) return '기수 숙임 · 유지하려면 스틱 약 ' + pct + '% 당김';
+  return '기수 들림 · 유지하려면 스틱 ' + pct + '% 미는 방향';
+}
+function cgPreview(acId, ftId, cgPct){
+  var a = AC[acId || curId], F = FUELS[ftId] || FUELS.jet;
+  var fuelMass = a.maxFuel*cfg.fuel*F.capMul;
+  var struct = a.oew + (F.tankFrac ? F.tankFrac*fuelMass : 0) + (F.battFrac ? F.battFrac*a.mtow : 0);
+  var Wt = (struct + fuelMass)*G0;
+  var live = !!(S && !S.onGround && S.qbar > 50 && S.cdiBase > 0 && S.CL > 0.02);
+  var CL, cdi, qb, CDother;
+  if(live){
+    CL = S.CL; cdi = S.cdiBase; qb = S.qbar; CDother = Math.max(0.001, S.cdOther);
+  } else {
+    /* 지상이면 순항(35,000 ft, 순항 마하) 가정으로 추정 */
+    var atmC = isa(10668), aSndC = Math.sqrt(1.4*287.05*atmC.T);
+    var mC = a.mmo ? Math.min(0.85, a.mmo) : 0.6;
+    var VC = mC*aSndC;
+    qb = 0.5*atmC.rho*VC*VC;
+    CL = clamp(Wt/(qb*a.S), 0.2, 0.9);
+    cdi = a.k*CL*CL;
+    var CDw = (a.mmo && mC > a.mdd) ? a.wave*(1 - Math.exp(-Math.pow((mC - a.mdd)/0.05, 2))) : 0;
+    CDother = a.CD0 + CDw;
+  }
+  var ref = cgExtraDrag(a, Wt, CG_FWD, qb, CL, cdi);
+  var cur = cgExtraDrag(a, Wt, cgPct, qb, CL, cdi);
+  var Dref = qb*a.S*(CDother + cdi*(1+ref.T/Wt)*(1+ref.T/Wt)) + ref.dTail;
+  var Dcur = qb*a.S*(CDother + cdi*(1+cur.T/Wt)*(1+cur.T/Wt)) + cur.dTail;
+  var DiRef = qb*a.S*cdi*(1+ref.T/Wt)*(1+ref.T/Wt);
+  var DiCur = qb*a.S*cdi*(1+cur.T/Wt)*(1+cur.T/Wt);
+  var dFuel = Dref > 1 ? (Dcur/Dref - 1)*100 : 0;
+  var dDi = DiRef > 1 ? (DiCur/DiRef - 1)*100 : 0;
+  return { T:cur.T, T8:ref.T, L8:Wt+ref.T, Lcg:Wt+cur.T, dWing:cur.dWing, dTail:cur.dTail,
+           DiRef:DiRef, DiCur:DiCur, Dref:Dref, Dcur:Dcur, dDi:dDi, dFuel:dFuel,
+           W:Wt, fuelMass:fuelMass, struct:struct, live:live };
+}
+function fuelInfoHTML(F){
+  var h = '';
+  h += '<div><span>에너지 밀도</span><b>' + (F.energy === 120 ? '120 MJ/kg (Jet A-1의 약 2.8배)' : '43.0 MJ/kg') + '</b></div>';
+  h += '<div><span>CO₂ 배출 계수</span><b>' + (F.id === 'h2' ? '0 kg/kg (비행 중 물 생성)' : F.id === 'saf' ? '0.63 kg/kg (생애주기 −80%)' : F.id === 'ehyb' ? '3.16 kg/kg (항공유 소모 ×0.70)' : '3.16 kg/kg') + '</b></div>';
+  h += '<div><span>연료 소모 배수</span><b>×' + F.burnMul.toFixed(2) + (F.id === 'h2' ? ' (같은 에너지의 질량)' : F.id === 'ehyb' ? ' (모터 30% 분담)' : ' (드롭인)') + '</b></div>';
+  h += '<div><span>구조 질량 가산</span><b>' + (F.tankFrac ? '수소 질량의 ' + Math.round(F.tankFrac*100) + '% (탱크·단열)' : F.battFrac ? 'MTOW의 ' + Math.round(F.battFrac*100) + '% (배터리)' : '없음') + '</b></div>';
+  h += '<div><span>특징</span><b style="font-weight:500;color:#8ba0b6;text-align:right;max-width:62%">' + F.note + '</b></div>';
+  return h;
+}
+function syncSimUI(){
+  Array.prototype.forEach.call($('fuelTypeGrid').children, function(b){
+    b.classList.toggle('on', b.dataset.ft === simSel.ft);
+  });
+  Array.prototype.forEach.call($('cgPresets').children, function(b){
+    b.classList.toggle('on', Math.abs(parseFloat(b.dataset.cg) - simSel.cg) < 0.01);
+  });
+  var F = FUELS[simSel.ft];
+  $('fuelInfo').innerHTML = fuelInfoHTML(F);
+  $('cgRange').value = simSel.cg;
+  var st = cgStatus(simSel.cg);
+  $('cgVal').textContent = simSel.cg.toFixed(1) + ' % MAC';
+  $('cgTag').textContent = st.label;
+  $('cgTag').className = 'cgtag ' + st.key;
+  var pv = cgPreview(curId, simSel.ft, simSel.cg);
+  var col = function(v){ return v <= 0.05 ? '#3fe0a6' : '#ffb13a'; };
+  var h = '';
+  h += '<div><span>수평미익 하향력 T</span><b>' + (pv.T/1000).toFixed(1) + ' kN (' + (pv.T < 0 ? '위로 ' : '무게의 ') + Math.abs(pv.T/pv.W*100).toFixed(1) + '%)</b></div>';
+  h += '<div><span>필요 총 양력 L = W + T</span><b>' + (pv.Lcg/1000).toFixed(1) + ' kN</b></div>';
+  h += '<div><span>유도항력 변화 (전방 8% 대비)</span><b style="color:' + col(pv.dDi) + '">' + (pv.dDi > 0.05 ? '+' : '') + pv.dDi.toFixed(1) + '%</b></div>';
+  h += '<div><span>꼬리 날개 트림 항력 (전방 8% 대비 별도)</span><b>' + (pv.dTail/1000).toFixed(1) + ' kN</b></div>';
+  h += '<div><span>연료·CO₂ 변화 (전방 8% 대비' + (pv.live ? '' : ', 순항 추정') + ')</span><b style="color:' + col(pv.dFuel) + '">' + (pv.dFuel > 0.05 ? '+' : '') + pv.dFuel.toFixed(1) + '%</b></div>';
+  h += '<div><span>피치 특성</span><b>' + cgPitchFeel(AC[curId], simSel.cg) + '</b></div>';
+  h += '<div><span>정적 안정 여유 (NP 40% − CG)</span><b>' + (CG_NP - simSel.cg).toFixed(1) + '% MAC</b></div>';
+  if(simSel.cg > CG_AFT + 0.001){
+    h += '<div><span>상태</span><b style="color:#ff5a5a">후방 한계 32% 초과 — 안정성 경고 · 피치 불안정</b></div>';
+  }
+  $('cgInfo').innerHTML = h;
+}
+function openSimSheet(){
+  simSel.ft = cfg.fuelType; simSel.cg = cfg.cg;
+  syncSimUI();
+  $('simSheet').classList.remove('hide');
+}
+$('btnSim').addEventListener('click', openSimSheet);
+$('simX').addEventListener('click', function(){ $('simSheet').classList.add('hide'); });
+$('simSheet').addEventListener('click', function(e){ if(e.target === $('simSheet')) $('simSheet').classList.add('hide'); });
+$('fuelTypeGrid').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  simSel.ft = b.dataset.ft; syncSimUI();
+});
+$('cgPresets').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  simSel.cg = parseFloat(b.dataset.cg); syncSimUI();
+});
+$('cgRange').addEventListener('input', function(){
+  simSel.cg = parseFloat($('cgRange').value); syncSimUI();
+});
+$('simGo').addEventListener('click', function(){
+  $('simSheet').classList.add('hide');
+  cfg.fuelType = simSel.ft; cfg.cg = simSel.cg;
+  resetFlight({ start: cfg.start, fuel: cfg.fuel });
+});
+
 function updateTypeUI(){
   $('acName').textContent = ac.name;
   $('acTag').textContent = ac.tag;
@@ -2809,6 +3166,11 @@ window.__RF3D = {
   setInput: function(o){ for(var k in o) inp[k] = o[k]; },
   reset: function(o){ resetFlight(o || {}); },
   setType: function(id, start){ curId = id; resetFlight({ start: start || 'ground' }); },
+  setSim: function(o){ o = o || {}; if(o.fuelType) cfg.fuelType = o.fuelType; if(o.cg != null) cfg.cg = o.cg;
+    if(o.fuel != null) cfg.fuel = o.fuel; if(o.start) cfg.start = o.start;
+    resetFlight({ start: cfg.start, fuel: cfg.fuel }); },
+  cgTable: function(ft, cg){ return cgPreview(curId, ft || cfg.fuelType, cg != null ? cg : cfg.cg); },
+  fuels: FUELS, get cfg(){ return cfg; },
   step: function(dt, n){ for(var i=0;i<(n||1);i++) stepPhysics(dt||1/60); },
   pause: function(v){ paused = !!v; }
 };
