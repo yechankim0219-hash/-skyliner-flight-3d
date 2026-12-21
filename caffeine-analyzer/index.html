@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>카페인 섭취량 분석기</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --line: #E7E9ED;
+  --st-here: #2E9E63; --st-caution: #E5B800; --st-warn: #E8710A; --st-near: #D93025; --st-over: #7C4DFF;
+  --ink-here: #15683C; --ink-caution: #7A5200; --ink-warn: #A33A0A; --ink-near: #B42318; --ink-over: #5B21B6;
+  --on-tag: #FFFFFF;
+  --r-card: 20px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114; --card: #1B1D22; --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7; --quiet: #B6BAC4; --faint: #7E8490;
+    --key: #F4F5F7; --on-key: #111214;
+    --line: rgb(255 255 255 / .10);
+    --st-here: #34C77B; --st-caution: #F2C94C; --st-warn: #FB923C; --st-near: #F87171; --st-over: #A78BFA;
+    --ink-here: #63D795; --ink-caution: #F2C94C; --ink-warn: #FFA063; --ink-near: #FF8E86; --ink-over: #C7A8FF;
+    --on-tag: #111214;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+[data-stage="here"] { --st: var(--st-here); --ink: var(--ink-here); }
+[data-stage="caution"] { --st: var(--st-caution); --ink: var(--ink-caution); }
+[data-stage="warn"] { --st: var(--st-warn); --ink: var(--ink-warn); }
+[data-stage="near"] { --st: var(--st-near); --ink: var(--ink-near); }
+[data-stage="over"] { --st: var(--st-over); --ink: var(--ink-over); }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, "Noto Sans KR", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button, input, summary { -webkit-tap-highlight-color: transparent; }
+button { transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out, opacity 140ms ease-out; }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .45; pointer-events: none; }
+:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+.glyph { display: inline-block; vertical-align: middle; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.wrap { max-width: 780px; margin: 0 auto; padding: 12px 14px calc(28px + env(safe-area-inset-bottom)); }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 10px; }
+.head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.head .sub { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--fill); color: var(--text); flex: none; }
+
+.summary-line { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 8px 14px; margin: 0 0 10px; background: var(--card); border-radius: 14px; font-size: 12.5px; color: var(--quiet); }
+.summary-line .glyph { transition: transform 160ms ease-out; }
+.summary-line[aria-expanded="true"] .glyph { transform: rotate(180deg); }
+
+.card { background: var(--card); border-radius: var(--r-card); padding: 16px; }
+#settingsPanel { margin-bottom: 12px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.layout > * { min-width: 0; }
+@media (min-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .wide { grid-column: 1 / -1; }
+}
+
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sec-title { margin: 0; font-size: 14px; font-weight: 700; }
+.sec-cap { font-size: 12px; color: var(--quiet); }
+.sec-desc { margin: 4px 0 10px; font-size: 13px; color: var(--quiet); }
+.note { margin: 8px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+.explain { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+.explain p { margin: 0; }
+.explain b { color: var(--text); font-weight: 700; }
+.quiet { color: var(--quiet); font-weight: 400; }
+
+/* 우선 경보 */
+.alerts { display: grid; gap: 12px; }
+.alert { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: var(--r-card); padding: 14px 16px; }
+.alert > .glyph { margin-top: 3px; color: var(--ink); }
+.alert-body { min-width: 0; }
+.tag { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; background: var(--ink, var(--text)); color: var(--on-tag); font-size: 12px; font-weight: 700; }
+.tag.plain { background: var(--fill); color: var(--text); }
+.alert-title { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; margin-top: 8px; text-wrap: balance; }
+.alert-text { margin: 4px 0 0; font-size: 14px; }
+.alert-extra { margin: 6px 0 0; font-size: 13px; color: var(--quiet); }
+
+/* KPI 카드 */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 760px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+.kpi { background: var(--card); border-radius: var(--r-card); padding: 14px 14px 13px; min-height: 114px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; position: relative; overflow: hidden; }
+.kpi .label { font-size: 13px; font-weight: 600; color: var(--quiet); }
+.kpi .value { font-size: clamp(23px, 7.4vw, 28px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; }
+.kpi .value.time { font-size: clamp(25px, 8.4vw, 31px); }
+.kpi .value.sm { font-size: clamp(17px, 5vw, 20px); letter-spacing: -0.01em; }
+.kpi .value .unit { font-size: 0.56em; font-weight: 700; color: var(--quiet); margin-left: 1px; letter-spacing: 0; }
+.kpi .cap { font-size: 12px; color: var(--quiet); line-height: 1.35; }
+.kpi.backdrop { background: #14181F radial-gradient(120% 140% at 100% 0%, #2C3C56 0%, #1A2230 48%, #14181F 100%); color: #FFFFFF; }
+.kpi.backdrop .label, .kpi.backdrop .cap, .kpi.backdrop .value .unit { color: rgb(255 255 255 / .76); }
+
+/* 위험도 막대 */
+.riskbar { position: relative; height: 22px; margin-top: 10px; display: flex; align-items: center; }
+.riskbar .track { display: flex; width: 100%; height: 12px; border-radius: 999px; overflow: hidden; }
+.riskbar .track i { flex: 1 1 0; }
+.riskbar .marker { position: absolute; top: 0; width: 4px; height: 22px; margin-left: -2px; border-radius: 4px; background: var(--text); box-shadow: 0 0 0 2.5px var(--card); left: 0%; transition: left 200ms ease-out; }
+.risk-legend { display: flex; margin-top: 4px; }
+.risk-legend span { flex: 1 1 0; text-align: center; font-size: 12px; color: var(--quiet); }
+.risk-legend span.on { color: var(--ink); font-weight: 800; }
+.stage-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.stage-row .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--st); flex: none; }
+.stage-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.stage-pct { font-size: 20px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; }
+.stage-action { font-size: 16px; font-weight: 700; margin-top: 6px; }
+.stage-sub { font-size: 12.5px; color: var(--quiet); margin-top: 4px; }
+.sym-block { margin-top: 16px; }
+.sym-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--fill); font-size: 14px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--ink-near); color: var(--on-tag); }
+
+/* 그래프 */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--quiet); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 18px; height: 0; border-top: 2px solid var(--text); display: inline-block; }
+.legend i.dash { border-top: 2px dashed var(--quiet); }
+.legend i.base { border-top: 2px dashed var(--ink-near); }
+.legend i.vbed { border-top: 2px solid var(--text); opacity: .55; }
+.graph-wrap { margin-top: 4px; }
+#chart { display: block; width: 100%; max-width: 470px; height: auto; margin: 0 auto; }
+#chart text { font-size: 10.5px; fill: var(--quiet); font-family: inherit; }
+#chart text.strong { fill: var(--text); font-weight: 700; }
+#chart text.base { fill: var(--ink-near); font-weight: 700; }
+#chart text.strong, #chart text.base, #chart text.lbl { paint-order: stroke; stroke: var(--card); stroke-width: 3.2px; stroke-linejoin: round; }
+.preview-note { margin: 6px 0 0; font-size: 13px; }
+
+/* 음료 고르기 */
+.drink-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.drink { display: flex; flex-direction: column; gap: 1px; text-align: left; min-height: 84px; padding: 11px 12px; border-radius: 14px; background: var(--fill); color: var(--text); }
+.drink .d-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.drink .d-mg { font-size: 15px; font-weight: 800; }
+.drink .d-sub { font-size: 12px; color: var(--quiet); }
+.drink.on { background: var(--key); color: var(--on-key); }
+.drink.on .d-sub { color: inherit; opacity: .74; }
+
+.addbar { margin-top: 14px; background: var(--fill); border-radius: 16px; padding: 12px 12px 10px; }
+.addbar-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; }
+.addbar-name { font-size: 15px; font-weight: 800; }
+.addbar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 8px; }
+.time-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--quiet); font-weight: 600; }
+.hint { min-height: 0; margin-top: 6px; font-size: 12.5px; color: var(--quiet); }
+.hint:empty { display: none; }
+.hint.warn { color: var(--ink-near); font-weight: 600; }
+
+input[type="text"], input[type="number"], input[type="time"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; min-height: 44px; border: 0; border-radius: 12px;
+  background: var(--card); color: var(--text); padding: 0 12px;
+  font: inherit; font-size: 15px; font-weight: 600;
+  box-shadow: none;
+}
+.addbar input[type="time"] { background: var(--card); }
+input::placeholder { color: var(--faint); font-weight: 500; }
+input:focus { outline: none; box-shadow: 0 0 0 2px var(--key); }
+input[type="time"]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+
+.key-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.fill-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.small { min-height: 38px; padding: 0 12px; font-size: 13px; }
+
+.custom { margin-top: 12px; }
+.custom summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 700; }
+.custom summary::-webkit-details-marker { display: none; }
+.custom summary .sum-sub { font-size: 12px; font-weight: 400; color: var(--quiet); flex: 1 1 auto; min-width: 0; }
+.custom summary .chev { transition: transform 160ms ease-out; }
+.custom[open] summary .chev { transform: rotate(180deg); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.form-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--quiet); }
+.form-grid label.full { grid-column: 1 / -1; }
+.form-grid .key-btn { align-self: end; width: 100%; }
+
+/* 섭취 기록 */
+.rec-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rec { display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 0; min-height: 52px; }
+.rec.editing { display: block; padding: 8px 10px; background: var(--fill); border-radius: 14px; }
+.rec-top { display: flex; align-items: center; gap: 8px; }
+.rec-edit-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.rec-edit-row input { flex: 1 1 auto; min-width: 0; background: var(--card); }
+.time-pill { flex: none; min-width: 56px; min-height: 44px; padding: 0 8px; border-radius: 12px; background: var(--fill); font-size: 14px; font-weight: 800; color: var(--text); }
+.rec-main { flex: 1 1 auto; min-width: 0; }
+.rec-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+.rec-meta { font-size: 12px; color: var(--quiet); line-height: 1.35; }
+.rec-mg { flex: none; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.rec-mg span { font-size: 11px; font-weight: 700; color: var(--quiet); margin-left: 1px; }
+.icon-btn.del { width: 44px; height: 44px; background: transparent; color: var(--quiet); }
+.rec-list .empty { padding: 14px 4px; font-size: 13px; color: var(--quiet); }
+.undo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; background: var(--fill); border-radius: 14px; font-size: 13px; }
+
+/* 사례 체험 */
+.sim-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sim-item { display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%; padding: 11px 13px; border-radius: 14px; background: var(--fill); color: var(--text); min-height: 44px; }
+.sim-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sim-no { font-size: 12px; font-weight: 800; color: var(--quiet); }
+.sim-name { font-size: 14.5px; font-weight: 800; }
+.sim-detail { font-size: 12.5px; color: var(--quiet); }
+.sim-result { font-size: 13px; }
+.sim-warn { font-size: 12px; font-weight: 700; color: var(--ink-warn); }
+.sim-item[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+.sim-item[aria-pressed="true"] .sim-no, .sim-item[aria-pressed="true"] .sim-detail { color: inherit; opacity: .74; }
+.sim-item[aria-pressed="true"] .sim-warn { color: inherit; }
+
+.sim-banner { display: flex; flex-direction: column; gap: 6px; }
+.sim-b-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sim-b-title { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.sim-b-detail { margin: 0; font-size: 13px; color: var(--quiet); }
+.sim-b-check { margin: 2px 0 0; font-size: 13.5px; }
+.sim-b-note { margin: 0; font-size: 13px; color: var(--quiet); }
+
+/* 체크리스트 */
+.check-list { display: flex; flex-direction: column; margin-top: 6px; }
+.check-item { display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 9px 0; cursor: pointer; }
+.check-item input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.check-item .box { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 8px; border: 1.5px solid var(--quiet); display: inline-flex; align-items: center; justify-content: center; transition: background-color 140ms ease-out, border-color 140ms ease-out; }
+.check-item .box::after { content: ""; width: 6px; height: 11px; border-right: 2.4px solid var(--on-key); border-bottom: 2.4px solid var(--on-key); transform: rotate(42deg) translate(-1px, -1px) scale(0); transition: transform 140ms ease-out; }
+.check-item input:checked + .box { background: var(--key); border-color: var(--key); }
+.check-item input:checked + .box::after { transform: rotate(42deg) translate(-1px, -1px) scale(1); }
+.check-item input:focus-visible + .box { outline: 2px solid var(--key); outline-offset: 2px; }
+.check-item .txt { font-size: 14px; line-height: 1.45; }
+.check-item input:checked ~ .txt { color: var(--quiet); }
+.check-done { margin: 6px 0 0; font-size: 13px; font-weight: 600; }
+
+/* 설정 */
+.set-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 12px; }
+@media (min-width: 760px) { .set-grid { grid-template-columns: 1fr 1fr; column-gap: 20px; } }
+.set-group { min-width: 0; }
+.set-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.set-group input { background: var(--fill); }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--fill); }
+.seg button { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 4px 4px; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; font-size: 13px; font-weight: 700; color: var(--quiet); line-height: 1.2; }
+.seg button small { font-size: 11px; font-weight: 600; opacity: .9; }
+.seg button.on { background: var(--key); color: var(--on-key); }
+
+/* 안내 */
+.about-list { margin: 10px 0 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 1.55; }
+.about-list li::marker { color: var(--faint); }
+.about-src { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 12px; color: var(--quiet); line-height: 1.55; }
+
+/* 시뮬레이션 중 숨김 */
+body.sim .hide-in-sim { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="glyph-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="glyph-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+  <symbol id="glyph-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>카페인 섭취량 분석기</h1>
+      <p class="sub">카페인 음료별 안심 섭취 시간 및 섭취량</p>
+    </div>
+    <button id="setToggle" class="icon-btn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-label="내 기준 설정 열기">
+      <svg class="glyph" width="21" height="21" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+    </button>
+  </header>
+
+  <button id="setSummary" class="summary-line hide-in-sim" type="button" aria-expanded="false" aria-controls="settingsPanel">
+    <span id="summaryText">어린이·청소년 50 kg · 하루 기준 125 mg · 취침 23:00 · 반감기 기본 5.25시간 · 기준선 50 mg</span>
+    <svg class="glyph" width="18" height="18" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+  </button>
+
+  <section id="settingsPanel" class="card wide hide-in-sim" hidden aria-label="내 기준 설정">
+    <div class="sec-head">
+      <h2 class="sec-title">내 기준 설정</h2>
+      <span class="sec-cap">바꾸면 바로 다시 계산해요</span>
+    </div>
+    <div class="set-grid">
+      <div class="set-group">
+        <div class="set-label" id="targetLabel">대상 구분</div>
+        <div class="seg" id="targetSeg" role="group" aria-labelledby="targetLabel">
+          <button type="button" data-v="youth" aria-pressed="true">어린이·청소년<small>2.5 mg/kg·일</small></button>
+          <button type="button" data-v="pregnant" aria-pressed="false">임산부<small>300 mg·일</small></button>
+          <button type="button" data-v="adult" aria-pressed="false">성인<small>400 mg·일</small></button>
+        </div>
+        <p class="note" id="limitNote">몸무게 50 kg × 2.5 mg = 하루 기준 125 mg</p>
+      </div>
+      <div class="set-group" id="weightGroup">
+        <label class="set-label" for="weightInput">몸무게 (kg)</label>
+        <input id="weightInput" type="number" inputmode="decimal" min="25" max="200" step="0.5" value="50">
+        <p class="note">어린이·청소년 기준은 몸무게 1 kg당 2.5 mg으로 계산해요.</p>
+      </div>
+      <div class="set-group">
+        <label class="set-label" for="bedInput">목표 취침 시각</label>
+        <input id="bedInput" type="time" value="23:00">
+        <p class="note">이 시각에 잠든다고 가정하고 남는 양을 계산해요.</p>
+      </div>
+      <div class="set-group">
+        <div class="set-label" id="halfLabel">카페인 민감도 (반감기)</div>
+        <div class="seg" id="halfSeg" role="group" aria-labelledby="halfLabel">
+          <button type="button" data-v="4" aria-pressed="false">빠름<small>4시간</small></button>
+          <button type="button" data-v="5.25" aria-pressed="true">기본<small>5.25시간</small></button>
+          <button type="button" data-v="7" aria-pressed="false">예민함<small>7시간</small></button>
+        </div>
+        <p class="note">반감기는 몸속 카페인 양이 절반으로 줄어드는 데 걸리는 시간이에요.</p>
+        <div class="explain">
+          <p><b>고르는 기준:</b> 오후 늦게 마셔도 잘 자면 ‘빠름’, 대체로 보통이면 ‘기본’, 낮에 마셔도 잠이 안 오거나 두근거리면 ‘예민함’이에요.</p>
+        </div>
+      </div>
+      <div class="set-group">
+        <label class="set-label" for="baseInput">취침 잔여량 기준선 (mg)</label>
+        <input id="baseInput" type="number" inputmode="numeric" min="1" max="500" step="1" value="50">
+        <div class="explain">
+          <p><b>무엇인가요?</b> 내가 생각하기에 잘 때 몸에 이 정도 mg 이하로 남으면 잘 잔다고 잡는 기준선이에요. 병원에서 정한 의학적 안전선은 아니고, 화면 설명을 위한 예시값이에요.</p>
+          <p><b>왜 기본 50 mg인가요?</b> 정답이 아니라 커피우유 한 팩(약 47 mg) 정도를 출발점으로 잡은 값이에요.</p>
+          <p><b>어떻게 바꾸나요?</b> 50 mg 이하라고 잠이 꼭 잘 오는 건 아니에요. 밤에 뒤척인 날이 있으면 조금씩 낮춰 내 몸에 맞게 조절해 보세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section id="simBanner" class="card wide sim-banner" hidden aria-live="polite"></section>
+
+    <div id="alerts" class="alerts wide" hidden></div>
+
+    <section class="kpis wide" aria-label="핵심 지표">
+      <div class="kpi">
+        <div class="label">오늘 마신 양</div>
+        <div class="value"><span id="kTotal">0 / 125</span> <span class="unit">mg</span></div>
+        <div class="cap" id="kTotalCap">하루 기준의 0%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">지금 남은 양</div>
+        <div class="value"><span id="kNow">0</span> <span class="unit">mg</span></div>
+        <div class="cap" id="kNowCap">계산된 추정값</div>
+      </div>
+      <div class="kpi backdrop">
+        <div class="label">잘 때 남을 양</div>
+        <div class="value"><span id="kSleep">0</span> <span class="unit">mg</span></div>
+        <div class="cap" id="kSleepCap">23:00 기준</div>
+      </div>
+      <div class="kpi">
+        <div class="label">마지막으로 마실 시각</div>
+        <div class="value time"><span id="kLast">—</span></div>
+        <div class="cap" id="kLastCap">고른 음료 기준</div>
+      </div>
+    </section>
+
+    <section class="card wide" id="riskCard" data-stage="here" aria-label="오늘의 위험도">
+      <div class="sec-head">
+        <h2 class="sec-title">오늘의 위험도</h2>
+        <span class="sec-cap" id="riskSub">하루 권고량 125 mg 중 0 mg</span>
+      </div>
+      <div class="riskbar" aria-hidden="true">
+        <div class="track">
+          <i style="background: var(--st-here)"></i>
+          <i style="background: var(--st-caution)"></i>
+          <i style="background: var(--st-warn)"></i>
+          <i style="background: var(--st-near)"></i>
+          <i style="background: var(--st-over)"></i>
+        </div>
+        <div class="marker" id="riskMarker"></div>
+      </div>
+      <div class="risk-legend" id="riskLegend" aria-hidden="true">
+        <span data-stage="here">여유</span><span data-stage="caution">주의</span><span data-stage="warn">경고</span><span data-stage="near">한계 근접</span><span data-stage="over">초과</span>
+      </div>
+      <div class="stage-row">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="stage-name" id="riskStageName">여유</span>
+        <span class="stage-pct" id="riskPct">0%</span>
+      </div>
+      <div class="stage-action" id="riskAction">지금처럼 기록하기</div>
+      <div class="stage-sub" id="riskRange">0~25% 구간</div>
+
+      <div class="sym-block">
+        <div class="sym-title">지금 이런 증상이 있나요? <span class="quiet">있으면 계산보다 먼저 경보를 보여 줘요</span></div>
+        <div class="chips" id="symptomChips">
+          <button type="button" class="chip" data-sym="palpitation" aria-pressed="false">두근거림</button>
+          <button type="button" class="chip" data-sym="anxiety" aria-pressed="false">불안</button>
+          <button type="button" class="chip" data-sym="stomach" aria-pressed="false">속 불편</button>
+          <button type="button" class="chip" data-sym="headache" aria-pressed="false">두통</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card wide" id="graphCard" aria-label="시간대별 잔여량">
+      <div class="sec-head">
+        <h2 class="sec-title">시간대별 잔여량</h2>
+        <span class="sec-cap">몸속에 남은 카페인 추정량 (mg)</span>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i></i>지금 기록대로</span>
+        <span id="legPreview"><i class="dash"></i>고른 음료를 지금 마시면</span>
+        <span><i class="base"></i>기준선</span>
+        <span><i class="vbed"></i>취침 시각</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="chart" viewBox="0 0 320 200" role="img" aria-label="시간대별 카페인 잔여량 그래프"></svg>
+      </div>
+      <p class="preview-note" id="previewNote"></p>
+      <p class="note">자정이 지나도 0으로 리셋하지 않고, 마신 뒤 지난 시간으로 계산해요. 모든 값은 추정값이에요. 그래프의 점선 ‘기준선’은 내가 생각하기에 잘 때 이 이하로 남으면 잘 잔다고 잡는 기준(기본 50 mg, 설정에서 변경)이고 의학적 안전선은 아니에요.</p>
+    </section>
+
+    <section class="card hide-in-sim" id="drinkCard" aria-label="음료 고르기">
+      <div class="sec-head">
+        <h2 class="sec-title">음료 고르기</h2>
+        <span class="sec-cap">1회 제공량 기준</span>
+      </div>
+      <p class="sec-desc">음료를 누르면 ‘고른 음료’가 되고, 마지막으로 마실 시각을 계산해요.</p>
+      <div id="drinkGrid" class="drink-grid"></div>
+      <p class="note">출처: 제품 라벨·제조사 표시값(구매 전 최신 라벨 확인). 브랜드·계절·크기·레시피에 따라 달라질 수 있으며, ‘천연 카페인’도 똑같은 카페인이므로 총량에 포함해요.</p>
+
+      <div class="addbar">
+        <div class="addbar-info">
+          <span class="quiet">고른 음료</span>
+          <span class="addbar-name" id="addName">아이스 아메리카노</span>
+          <span class="quiet" id="addMeta">150 mg · 355 mL · 42.3 mg/100 mL</span>
+        </div>
+        <div class="addbar-row">
+          <label class="time-field" for="addTime"><span>마신 시각 · 비우면 지금</span><input id="addTime" type="time"></label>
+          <button id="addBtn" class="key-btn" type="button">
+            <svg class="glyph" width="17" height="17" aria-hidden="true"><use href="#glyph-plus"></use></svg>기록 추가
+          </button>
+        </div>
+        <div class="hint" id="addHint" role="status"></div>
+      </div>
+
+      <details class="custom" id="customBox">
+        <summary>
+          <span>직접 입력</span>
+          <span class="sum-sub">라벨의 용량·총 카페인으로 추가</span>
+          <svg class="glyph chev" width="18" height="18" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+        </summary>
+        <div class="form-grid">
+          <label class="full">제품명<input id="cName" type="text" maxlength="30" placeholder="예: 캔커피 250 mL" autocomplete="off"></label>
+          <label>용량 (mL)<input id="cVol" type="number" inputmode="numeric" min="0" max="5000" step="1" placeholder="250"></label>
+          <label>총 카페인 (mg)<input id="cMg" type="number" inputmode="numeric" min="0" max="2000" step="1" placeholder="90"></label>
+          <label>마신 시각<input id="cTime" type="time"></label>
+          <button id="cAdd" class="key-btn" type="button">추가</button>
+        </div>
+        <p class="note">시각을 비우면 지금으로 기록해요. 직접 입력한 음료도 ‘고른 음료’가 돼요.</p>
+        <div class="hint" id="cHint" role="status"></div>
+      </details>
+    </section>
+
+    <section class="card hide-in-sim" id="recordCard" aria-label="오늘 마신 음료">
+      <div class="sec-head">
+        <h2 class="sec-title">오늘 마신 음료</h2>
+        <span class="sec-cap" id="recCount"></span>
+      </div>
+      <ul class="rec-list" id="recList"></ul>
+      <p class="note" id="recNote">최근 24시간 안의 기록을 합산해요. 시각을 눌러 조정하고, 휴지통으로 삭제할 수 있어요.</p>
+    </section>
+
+    <section class="card" id="simCard" aria-label="보고서 사례 체험">
+      <div class="sec-head">
+        <h2 class="sec-title">보고서 사례 체험</h2>
+        <span class="sec-cap">4가지 상황</span>
+      </div>
+      <p class="sec-desc">누르면 그 상황으로 계산해 보고, 위 카드·그래프가 바뀌어요. 한 번 더 누르면 내 기록으로 돌아와요.</p>
+      <div class="sim-list" id="simList"></div>
+    </section>
+
+    <section class="card" id="checkCard" aria-label="30초 섭취 전 체크리스트">
+      <div class="sec-head">
+        <h2 class="sec-title">부록 A · 30초 섭취 전 체크리스트</h2>
+        <span class="sec-cap" id="checkCount">0 / 5</span>
+      </div>
+      <div class="check-list" id="checkList"></div>
+      <p class="check-done" id="checkDone" hidden>다섯 가지를 모두 확인했어요. 이제 마셔도 되는지 위 카드를 봐요.</p>
+    </section>
+
+    <section class="card wide" id="aboutCard" aria-label="개인정보와 안전 안내">
+      <div class="sec-head">
+        <h2 class="sec-title">개인정보와 안전 안내</h2>
+        <span class="sec-cap">꼭 한 번 읽어 주세요</span>
+      </div>
+      <ul class="about-list">
+        <li>이 앱의 계산 값은 <b>추정값</b>이며, 병원 진단이나 치료 방법을 대신하지 않습니다.</li>
+        <li>몸무게·섭취 기록·설정은 이 기기의 앱 저장소에만 남고 다른 곳으로 보내지 않습니다. 심박수·수면 기록 같은 건강 정보는 연결하지 않으며, 직접 입력한 것만 계산에 씁니다.</li>
+        <li>두근거림·불안·속 불편·두통 같은 증상이 있으면 계산 결과보다 몸의 신호를 먼저 따르세요. 심하게 불안하거나 토할 것 같으면 바로 멈추고 보호자나 의사에게 도움을 요청해야 합니다.</li>
+        <li>나이가 어리거나, 임신 중이거나, 심장병·불안장애가 있거나, 약을 먹고 있다면 계산 결과보다 의사·약사의 말과 제품에 적힌 경고 문구를 먼저 따르세요.</li>
+        <li>결과는 색깔만으로 알리지 않고, 단계 이름·숫자·해야 할 행동을 함께 보여 줍니다.</li>
+        <li><b>취침 잔여량 기준선(기본 50 mg)은 내가 생각하기에 잘 때 이 이하로 남으면 잘 잔다고 잡는 기준선이며, 화면 설명을 위한 예시값이지 의학적 안전선이 아닙니다.</b> 50 mg은 커피우유 한 팩(약 47 mg) 정도를 출발점으로 잡은 값일 뿐이라, 50 mg 이하라고 잠이 꼭 잘 오는 건 아니에요. 밤에 뒤척인 날이 있으면 설정에서 조금씩 낮춰 맞춰 보세요. 마신 양이 기준선보다 적으면 계산상 바로 조건을 만족하지만, 하루 총량과 몸의 반응은 따로 확인해야 해요.</li>
+        <li>음료의 카페인 값은 제조사 라벨·표시 정보 기준이며 브랜드·계절·크기·레시피에 따라 달라질 수 있습니다. 구매 전 최신 라벨을 확인하고, ‘천연 카페인’도 총량에 포함하세요.</li>
+        <li>반감기 계산은 일정한 속도로 줄어든다고 가정한 것입니다. 흡수가 늦어지는 정도, 사람마다 다른 분해 속도, 먹은 음식·약의 영향을 모두 반영하지 못하며, 운동이 카페인을 더 빨리 없앤다는 근거도 없습니다.</li>
+        <li>국내 기준(식약처): 건강한 성인 하루 400 mg 이하, 임산부 300 mg 이하, 어린이·청소년은 몸무게 1 kg당 2.5 mg 이하.</li>
+      </ul>
+      <p class="about-src">판단 순서 ① 지금까지 마신 기록으로 지금 몸에 남은 양을 계산 → ② 고른 음료를 지금 마신다고 가정해 잘 때 남을 양을 다시 계산 → ③ 하루 기준·잘 때 남는 양·몸의 증상 중 가장 위험한 신호를 먼저 보여 줌.<br>
+      계산식 · 남은 양 = 처음 마신 양 × 0.5^(경과 시간 ÷ 반감기) · 마지막 섭취 시각 = 목표 취침 시각 − 반감기 × LOG(섭취량 ÷ 기준선, 2)</p>
+    </section>
+  </div>
+</div>
+
+<script id="calc">
+'use strict';
+var MS_M = 60000, MS_H = 3600000;
+var HALF_NAMES = { '4': '빠름', '5.25': '기본', '7': '예민함' };
+var DRINKS = [
+  { id: 'nitro', name: '나이트로 콜드브루', volume: 355, caffeine: 245, per100: 69.0 },
+  { id: 'letsbe', name: '레쓰비 그란데', volume: 500, caffeine: 213, per100: 42.6 },
+  { id: 'americano', name: '아이스 아메리카노', volume: 355, caffeine: 150, per100: 42.3 },
+  { id: 'monster', name: '몬스터 에너지', volume: 355, caffeine: 100, per100: 28.2 },
+  { id: 'hotsix', name: '핫식스', volume: 250, caffeine: 60, per100: 24.0 },
+  { id: 'coffeemilk', name: '커피우유', volume: 200, caffeine: 47, per100: 23.5 }
+];
+var SYMPTOMS = [
+  { key: 'palpitation', label: '두근거림' },
+  { key: 'anxiety', label: '불안' },
+  { key: 'stomach', label: '속 불편' },
+  { key: 'headache', label: '두통' }
+];
+var CHECKS = [
+  '제품 라벨에서 ‘총 카페인’과 ‘용기 전체 용량’을 확인했다.',
+  '오늘 이미 마신 커피·차·초콜릿·에너지음료를 모두 합산했다.',
+  '목표 취침 시각까지 남은 시간을 확인했다.',
+  '두근거림·불안·속 불편·두통 같은 신호가 없는지 확인했다.',
+  '필요하면 디카페인·물·간식·짧은 휴식으로 대체한다.'
+];
+var STAGES = {
+  here: { name: '여유', action: '지금처럼 기록하기', range: '0~25% 구간' },
+  caution: { name: '주의', action: '더 마시기 전에 시간 확인', range: '26~50% 구간' },
+  warn: { name: '경고', action: '카페인이 적거나 없는 음료 추천', range: '51~75% 구간' },
+  near: { name: '한계 근접', action: '오늘은 더 마시지 않기', range: '76~100% 구간' },
+  over: { name: '초과', action: '마시기 중단, 몸 상태 확인', range: '100% 초과' }
+};
+var STAGE_ORDER = ['here', 'caution', 'warn', 'near', 'over'];
+
+function hmToMin(hm) { var p = String(hm).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function toHHMM(ms) {
+  var d = new Date(Math.round(ms / MS_M) * MS_M);
+  return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fmtNum(v) { var r = Math.round(v * 100) / 100; return String(r); }
+function fmtMg(v) {
+  if (!isFinite(v) || v < 0) v = 0;
+  var r = Math.round(v * 10) / 10;
+  if (r >= 100) return String(Math.round(r));
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+function fmtAxis(v) {
+  if (v >= 100 || Number.isInteger(v)) return String(Math.round(v));
+  return (Math.round(v * 10) / 10).toFixed(1);
+}
+function dailyLimit(target, weight) {
+  if (target === 'youth') return Math.round(2.5 * weight * 10) / 10;
+  if (target === 'pregnant') return 300;
+  return 400;
+}
+function remainingAt(rec, t, halfLife) {
+  var h = (t - rec.t) / MS_H;
+  if (h < 0) return 0;
+  return rec.caffeine * Math.pow(0.5, h / halfLife);
+}
+function totalRemaining(recs, t, halfLife) {
+  var s = 0;
+  for (var i = 0; i < recs.length; i++) s += remainingAt(recs[i], t, halfLife);
+  return s;
+}
+function riskStage(pctRounded) {
+  if (pctRounded <= 25) return 'here';
+  if (pctRounded <= 50) return 'caution';
+  if (pctRounded <= 75) return 'warn';
+  if (pctRounded <= 100) return 'near';
+  return 'over';
+}
+function neededHours(caffeine, baseline, halfLife) {
+  return Math.log2(caffeine / baseline) * halfLife;
+}
+function lastDrinkInfo(bedMs, caffeine, baseline, halfLife, now) {
+  if (!(baseline > 0) || !(caffeine > baseline)) return { none: true };
+  var needH = neededHours(caffeine, baseline, halfLife);
+  var t = bedMs - needH * MS_H;
+  return { none: false, t: t, needH: needH, past: t < now - 30000 };
+}
+/* 목표 취침 시각이 지났으면(취침 시각 + 7시간 이내) '지금'을 잘 때 기준으로 본다 */
+function nextBedtime(nowMs, hm) {
+  var bedM = hmToMin(hm);
+  var d = new Date(nowMs);
+  var t = d.getHours() * 60 + d.getMinutes();
+  var dPast = ((t - bedM) % 1440 + 1440) % 1440;
+  if (dPast === 0) return { time: nowMs, passed: false };
+  if (dPast < 7 * 60) return { time: nowMs, passed: true };
+  var next = new Date(nowMs);
+  next.setHours(Math.floor(bedM / 60), bedM % 60, 0, 0);
+  if (next.getTime() <= nowMs) next.setDate(next.getDate() + 1);
+  return { time: next.getTime(), passed: false };
+}
+function niceCeil(raw) {
+  var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  for (var i = 0; i < steps.length; i++) if (steps[i] * mag >= raw) return steps[i] * mag;
+  return 10 * mag;
+}
+function niceHourStep(spanH) {
+  var opts = [1, 2, 3, 4, 6, 12];
+  for (var i = 0; i < opts.length; i++) if (spanH / opts[i] <= 6) return opts[i];
+  return 24;
+}
+/* 보고서 VI장 4가지 시뮬레이션 사례 */
+var SCENARIOS = {
+  s1: {
+    id: 's1', no: 1, title: '시험기간에 2번 마신 경우',
+    detailShort: '10:00 60 mg + 15:00 100 mg · 자정 취침 · 5.25시간',
+    detail: '몸무게 50 kg, 자정에 자고, 반감기 5.25시간인 학생이 오전 10시에 60 mg, 오후 3시에 100 mg을 마신 경우',
+    warn: '하루 총량 초과', expectTotal: 160, expectSleep: 39.9,
+    kind: 'midnight', bedtime: '00:00', halfLife: 5.25, baseline: 50, target: 'youth', weight: 50,
+    intakes: [{ name: '오전 음료', caffeine: 60, at: '10:00' }, { name: '오후 음료', caffeine: 100, at: '15:00' }],
+    note: '잘 때 남는 양은 예시 기준 50 mg보다 적지만, 하루 총량은 125 mg을 35 mg 넘었다. 앱은 ‘잘 때 남는 양 괜찮음’과 ‘하루 총량 초과’를 함께 보여 줘야 한다.'
+  },
+  s2: {
+    id: 's2', no: 2, title: '카페인에 예민한 경우',
+    detailShort: '09:00 150 mg · 23:00 취침 · 7시간',
+    detail: '반감기가 7시간인 학생이 오전 9시에 아메리카노(150 mg)를 마시고 밤 11시에 자는 경우',
+    warn: '사람마다 다름', expectTotal: 150, expectSleep: 37.5,
+    kind: 'bedtime', bedtime: '23:00', halfLife: 7, baseline: 50, target: 'youth', weight: 50,
+    intakes: [{ name: '아메리카노', caffeine: 150, at: '09:00' }],
+    note: '같은 경우를 기본 반감기 5.25시간으로 계산하면 약 23.6 mg이다. 사람마다 다른 점만으로도 약 13.9 mg 차이가 난다.'
+  },
+  s3: {
+    id: 's3', no: 3, title: '조금씩 여러 번 마신 경우',
+    detailShort: '10:00·13:00·16:00 각 40 mg · 자정 취침 · 5.25시간',
+    detail: '오전 10시, 오후 1시, 오후 4시에 40 mg씩 마시고 자정에 자는 경우',
+    warn: '늦은 마지막 음료', expectTotal: 120, expectSleep: 29.6,
+    kind: 'midnight', bedtime: '00:00', halfLife: 5.25, baseline: 50, target: 'youth', weight: 50,
+    intakes: [{ name: '오전 음료', caffeine: 40, at: '10:00' }, { name: '점심 뒤 음료', caffeine: 40, at: '13:00' }, { name: '오후 음료', caffeine: 40, at: '16:00' }],
+    note: '총량은 120 mg으로 권고량 125 mg 안이지만 잘 때 29.6 mg이 남는다. 늦게 마신 세 번째 음료가 가장 많이 남으므로, 총량을 줄이는 것과 함께 마지막 음료를 일찍 마시는 것이 효과적이다.'
+  },
+  s4: {
+    id: 's4', no: 4, title: '오후 6시 운동 전에 마신 경우',
+    detailShort: '18:00 150 mg · 23:00 취침 · 5.25시간',
+    detail: '오후 6시에 150 mg을 마시고 밤 11시에 자는 경우 (기본 반감기 5.25시간)',
+    warn: '잘 때 많이 남음', expectTotal: 150, expectSleep: 77.5,
+    kind: 'bedtime', bedtime: '23:00', halfLife: 5.25, baseline: 50, target: 'youth', weight: 50,
+    intakes: [{ name: '운동 전 음료', caffeine: 150, at: '18:00' }],
+    note: '운동이 카페인을 더 빨리 없앤다는 근거는 없어서 계산에는 넣지 않았다. 운동 후 피곤해도 몸에 남은 카페인이 잠을 방해할 수 있다.'
+  }
+};
+function buildScenarioView(sc, symptoms, selected) {
+  var base = new Date(Date.now());
+  base.setHours(0, 0, 0, 0);
+  var baseMs = base.getTime(), asOf, anchor;
+  if (sc.kind === 'midnight') {
+    asOf = baseMs;
+    anchor = baseMs - 24 * MS_H;
+  } else {
+    asOf = baseMs + hmToMin(sc.bedtime) * MS_M;
+    anchor = baseMs;
+  }
+  var records = sc.intakes.map(function (it, i) {
+    return { id: 'sim' + i, name: it.name, volume: null, caffeine: it.caffeine, t: anchor + hmToMin(it.at) * MS_M };
+  });
+  return {
+    sim: sc, now: asOf, records: records,
+    limit: dailyLimit(sc.target, sc.weight),
+    bedtime: sc.bedtime, baseline: sc.baseline, halfLife: sc.halfLife,
+    symptoms: symptoms, selected: selected
+  };
+}
+function computeView(v) {
+  var now = v.now, recs = v.records, limit = v.limit;
+  var total = 0, i;
+  for (i = 0; i < recs.length; i++) if (recs[i].t <= now) total += recs[i].caffeine;
+  var pctRaw = limit > 0 ? total / limit * 100 : 0;
+  var pct = Math.round(pctRaw);
+  var nowRem = totalRemaining(recs, now, v.halfLife);
+  var bed = nextBedtime(now, v.bedtime);
+  var sleepRem = totalRemaining(recs, bed.time, v.halfLife);
+  var sel = v.selected || { id: 'custom', name: '직접 입력', volume: null, caffeine: 0, per100: null };
+  var last = lastDrinkInfo(bed.time, sel.caffeine, v.baseline, v.halfLife, now);
+  var previewAdd = sel.caffeine > 0 ? sel.caffeine * Math.pow(0.5, Math.max(0, bed.time - now) / MS_H / v.halfLife) : 0;
+  var previewSleep = sleepRem + previewAdd;
+  var stage = riskStage(pct);
+  var syms = [];
+  for (i = 0; i < SYMPTOMS.length; i++) if (v.symptoms[SYMPTOMS[i].key]) syms.push(SYMPTOMS[i]);
+  return {
+    total: total, pctRaw: pctRaw, pct: pct, nowRem: nowRem, bed: bed, sleepRem: sleepRem,
+    sel: sel, last: last, previewSleep: previewSleep, stage: stage, syms: syms, limit: limit
+  };
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { DRINKS: DRINKS, SCENARIOS: SCENARIOS, computeView: computeView, buildScenarioView: buildScenarioView, remainingAt: remainingAt, totalRemaining: totalRemaining, lastDrinkInfo: lastDrinkInfo, nextBedtime: nextBedtime, dailyLimit: dailyLimit, riskStage: riskStage, neededHours: neededHours, fmtMg: fmtMg, toHHMM: toHHMM, hmToMin: hmToMin };
+}
+</script>
+
+<script id="ui">
+'use strict';
+(function () {
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var LS = {
+    get: function (k, fb) { try { var v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } },
+    set: function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} },
+    remove: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var SS = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    remove: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+
+  var STATE = {
+    target: 'youth', weight: 50, bedtime: '23:00', halfLife: 5.25, baseline: 50,
+    symptoms: {}, selected: null, records: [], checks: [false, false, false, false, false], sim: null
+  };
+  var editingId = null;
+  var undo = null;
+  var panelOpen = false;
+
+  function validHM(s) { return typeof s === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(s); }
+  function validHalf(n) { return Math.abs(n - 4) < 0.01 || Math.abs(n - 5.25) < 0.01 || Math.abs(n - 7) < 0.01; }
+
+  function loadRecords() {
+    var now = Date.now(), out = [], keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('intake.') === 0) keys.push(k);
+      }
+    } catch (e) { return out; }
+    for (var j = 0; j < keys.length; j++) {
+      var key = keys[j], rec = null;
+      try { rec = JSON.parse(localStorage.getItem(key)); } catch (e) { rec = null; }
+      if (!rec || typeof rec.t !== 'number' || typeof rec.caffeine !== 'number' || !isFinite(rec.t) || !isFinite(rec.caffeine)) { LS.remove(key); continue; }
+      if (rec.t > now + 60000 || rec.t < now - 24 * MS_H) { LS.remove(key); continue; }
+      rec.id = key.slice(7);
+      rec.name = typeof rec.name === 'string' && rec.name ? rec.name : '직접 입력';
+      rec.volume = typeof rec.volume === 'number' && rec.volume > 0 ? rec.volume : null;
+      out.push(rec);
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+  function loadSelected() {
+    try {
+      var s = JSON.parse(LS.get('drink.selected', 'null'));
+      if (s && typeof s.name === 'string' && typeof s.caffeine === 'number' && s.caffeine >= 0) return s;
+    } catch (e) {}
+    var d = DRINKS.filter(function (x) { return x.id === 'americano'; })[0];
+    return { id: d.id, name: d.name, volume: d.volume, caffeine: d.caffeine, per100: d.per100 };
+  }
+  function syncState() {
+    var t = LS.get('settings.target', 'youth');
+    STATE.target = (t === 'youth' || t === 'pregnant' || t === 'adult') ? t : 'youth';
+    var w = parseFloat(LS.get('settings.weight', '50'));
+    STATE.weight = (isFinite(w) && w >= 20 && w <= 250) ? w : 50;
+    var b = LS.get('settings.bedtime', '23:00');
+    STATE.bedtime = validHM(b) ? b : '23:00';
+    var h = parseFloat(LS.get('settings.halfLife', '5.25'));
+    STATE.halfLife = validHalf(h) ? h : 5.25;
+    var base = parseFloat(LS.get('settings.baseline', '50'));
+    STATE.baseline = (isFinite(base) && base >= 1 && base <= 500) ? base : 50;
+    SYMPTOMS.forEach(function (s) { STATE.symptoms[s.key] = LS.get('symptom.' + s.key, '') === '1'; });
+    STATE.checks = CHECKS.map(function (_, i) { return LS.get('check.' + (i + 1), '') === '1'; });
+    STATE.selected = loadSelected();
+    STATE.records = loadRecords();
+    var sim = SS.get('sim.active');
+    STATE.sim = (sim && SCENARIOS[sim]) ? sim : null;
+  }
+
+  /* ---------- DOM refs ---------- */
+  var el = {};
+  function cacheEls() {
+    ['setToggle', 'setSummary', 'summaryText', 'settingsPanel', 'simBanner', 'alerts', 'kTotal', 'kTotalCap', 'kNow', 'kNowCap', 'kSleep', 'kSleepCap', 'kLast', 'kLastCap',
+      'riskCard', 'riskSub', 'riskMarker', 'riskLegend', 'riskStageName', 'riskPct', 'riskAction', 'riskRange', 'symptomChips',
+      'chart', 'previewNote', 'drinkGrid', 'addName', 'addMeta', 'addTime', 'addBtn', 'addHint', 'customBox', 'cName', 'cVol', 'cMg', 'cTime', 'cAdd', 'cHint',
+      'recordCard', 'recCount', 'recList', 'recNote', 'simList', 'checkList', 'checkCount', 'checkDone',
+      'targetSeg', 'limitNote', 'weightGroup', 'weightInput', 'bedInput', 'halfSeg', 'baseInput'].forEach(function (id) { el[id] = document.getElementById(id); });
+  }
+
+  /* ---------- view ---------- */
+  function getView() {
+    var now = Date.now();
+    if (STATE.sim && SCENARIOS[STATE.sim]) return buildScenarioView(SCENARIOS[STATE.sim], STATE.symptoms, STATE.selected);
+    var recs = STATE.records.filter(function (r) { return r.t <= now + 60000 && r.t > now - 24 * MS_H; });
+    return {
+      sim: null, now: now, records: recs,
+      limit: dailyLimit(STATE.target, STATE.weight),
+      bedtime: STATE.bedtime, baseline: STATE.baseline, halfLife: STATE.halfLife,
+      symptoms: STATE.symptoms, selected: STATE.selected
+    };
+  }
+
+  /* ---------- renderers ---------- */
+  function renderSummary() {
+    var tLabel = STATE.target === 'youth' ? '어린이·청소년' : STATE.target === 'pregnant' ? '임산부' : '성인';
+    var lim = dailyLimit(STATE.target, STATE.weight);
+    var head = STATE.target === 'youth' ? (tLabel + ' ' + fmtNum(STATE.weight) + ' kg · 하루 기준 ' + fmtNum(lim) + ' mg') : (tLabel + ' · 하루 기준 ' + fmtNum(lim) + ' mg');
+    el.summaryText.textContent = head + ' · 취침 ' + STATE.bedtime + ' · 반감기 ' + (HALF_NAMES[String(STATE.halfLife)] || '기본') + ' ' + STATE.halfLife + '시간 · 기준선 ' + fmtNum(STATE.baseline) + ' mg';
+  }
+
+  function renderSettingsUI() {
+    $$('#targetSeg button').forEach(function (b) {
+      var on = b.dataset.v === STATE.target;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#halfSeg button').forEach(function (b) {
+      var on = Math.abs(parseFloat(b.dataset.v) - STATE.halfLife) < 0.01;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    el.weightGroup.hidden = STATE.target !== 'youth';
+    var lim = dailyLimit(STATE.target, STATE.weight);
+    if (STATE.target === 'youth') el.limitNote.textContent = '몸무게 ' + fmtNum(STATE.weight) + ' kg × 2.5 mg = 하루 기준 ' + fmtNum(lim) + ' mg';
+    else if (STATE.target === 'pregnant') el.limitNote.textContent = '식약처 기준 임산부 하루 300 mg 이하';
+    else el.limitNote.textContent = '식약처 기준 건강한 성인 하루 400 mg 이하';
+  }
+
+  function renderSimBanner(v, d) {
+    if (!v.sim) { el.simBanner.hidden = true; el.simBanner.innerHTML = ''; return; }
+    var sc = v.sim;
+    var okTotal = Math.round(d.total * 10) / 10 === sc.expectTotal;
+    var okSleep = Math.round(d.sleepRem * 10) / 10 === sc.expectSleep;
+    el.simBanner.hidden = false;
+    el.simBanner.innerHTML =
+      '<div class="sim-b-head">' +
+        '<span class="tag plain">사례 ' + sc.no + ' 체험 중</span>' +
+        '<button type="button" class="fill-btn small" id="simExit">내 기록으로 돌아가기</button>' +
+      '</div>' +
+      '<div class="sim-b-title">' + esc(sc.title) + '</div>' +
+      '<p class="sim-b-detail">' + esc(sc.detail) + '</p>' +
+      '<p class="sim-b-check">보고서 예측 <b>총 ' + fmtNum(sc.expectTotal) + ' mg · 잘 때 ' + fmtMg(sc.expectSleep) + ' mg</b><br>앱 계산 <b>총 ' + fmtMg(d.total) + ' mg · 잘 때 ' + fmtMg(d.sleepRem) + ' mg</b> · ' + ((okTotal && okSleep) ? '일치 ✓' : '차이 있음') + '</p>' +
+      '<p class="sim-b-note">' + esc(sc.note) + '</p>';
+  }
+
+  function renderAlerts(v, d) {
+    var items = [];
+    if (d.syms.length) {
+      var labels = d.syms.map(function (s) { return s.label; }).join('·');
+      items.push(
+        '<div class="alert" data-stage="near" role="alert">' +
+          '<svg class="glyph" width="22" height="22" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>' +
+          '<div class="alert-body">' +
+            '<span class="tag">마시기 중단, 몸 상태 확인</span>' +
+            '<div class="alert-title">계산보다 몸의 신호가 먼저예요</div>' +
+            '<p class="alert-text">' + esc(labels) + ' 증상이 있어요. 카페인 음료를 멈추고 몸 상태를 확인하세요. 증상이 계속되거나 심하면 보호자나 의사에게 도움을 요청하세요.</p>' +
+          '</div>' +
+        '</div>');
+    }
+    if (d.sleepRem > v.baseline) {
+      var extra = [];
+      if (d.total > d.limit + 1e-9) extra.push('하루 기준(' + fmtNum(d.limit) + ' mg)도 ' + fmtMg(d.total - d.limit) + ' mg 넘었어요.');
+      if (!v.sim && d.sel.caffeine > 0) extra.push('지금 고른 음료(' + d.sel.name + ' ' + fmtMg(d.sel.caffeine) + ' mg)를 마시면 잘 때 약 ' + fmtMg(d.previewSleep) + ' mg이 됩니다.');
+      var title = d.bed.passed ? ('지금 잠들어도 약 ' + fmtMg(d.sleepRem) + ' mg이 남아 있어요') : ('잘 때 약 ' + fmtMg(d.sleepRem) + ' mg이 남을 수 있어요');
+      var text = d.bed.passed
+        ? ('취침 시각(' + v.bedtime + ')이 지났어요. 기준선 ' + fmtNum(v.baseline) + ' mg을 넘는 상태예요. 오늘은 카페인이 있는 음료를 더 마시지 마세요.')
+        : ('취침 시각(' + v.bedtime + ') 기준선 ' + fmtNum(v.baseline) + ' mg을 넘어요. 카페인이 없는 음료로 바꾸거나 내일 오전으로 미뤄 보세요.');
+      items.push(
+        '<div class="alert" data-stage="warn" role="alert">' +
+          '<svg class="glyph" width="22" height="22" aria-hidden="true"><use href="#glyph-moon"></use></svg>' +
+          '<div class="alert-body">' +
+            '<span class="tag">수면 주의</span>' +
+            '<div class="alert-title">' + esc(title) + '</div>' +
+            '<p class="alert-text">' + esc(text) + '</p>' +
+            (extra.length ? '<p class="alert-extra">' + esc(extra.join(' ')) + '</p>' : '') +
+          '</div>' +
+        '</div>');
+    }
+    el.alerts.innerHTML = items.join('');
+    el.alerts.hidden = items.length === 0;
+  }
+
+  function renderKpis(v, d) {
+    el.kTotal.textContent = fmtNum(d.total) + ' / ' + fmtNum(d.limit);
+    el.kTotalCap.textContent = '하루 기준의 ' + d.pct + '%';
+    el.kNow.textContent = fmtMg(d.nowRem);
+    el.kNowCap.textContent = '계산된 추정값';
+    el.kSleep.textContent = fmtMg(d.sleepRem);
+    el.kSleepCap.textContent = d.bed.passed ? ('취침 시각(' + v.bedtime + ') 지남 · 지금 기준') : (v.bedtime + ' 기준');
+    if (d.last.none) {
+      el.kLast.textContent = '제한 없음';
+      el.kLast.classList.add('sm');
+      el.kLast.classList.remove('time');
+      el.kLastCap.textContent = '기준선 ' + fmtNum(v.baseline) + ' mg 이하';
+    } else {
+      el.kLast.textContent = toHHMM(d.last.t);
+      el.kLast.classList.remove('sm');
+      el.kLast.classList.add('time');
+      el.kLastCap.textContent = d.last.past ? '이미 지난 시각 · 지금은 마시지 않기' : ('고른 음료 기준 · ' + d.sel.name);
+    }
+  }
+
+  function renderRisk(v, d) {
+    var st = STAGES[d.stage];
+    el.riskCard.dataset.stage = d.stage;
+    el.riskPct.textContent = d.pct + '%';
+    el.riskStageName.textContent = st.name;
+    el.riskAction.textContent = st.action;
+    el.riskRange.textContent = st.range;
+    el.riskMarker.style.left = (Math.max(0, Math.min(125, d.pctRaw)) / 125 * 100) + '%';
+    $$('#riskLegend span').forEach(function (s) { s.classList.toggle('on', s.dataset.stage === d.stage); });
+    el.riskSub.textContent = '하루 권고량 ' + fmtNum(d.limit) + ' mg 중 ' + fmtNum(d.total) + ' mg' + (v.sim ? ' · 사례 시점' : ' · 최근 24시간 합산');
+    $$('#symptomChips button').forEach(function (b) {
+      var on = !!v.symptoms[b.dataset.sym];
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function renderChart(v, d) {
+    var W = 320, H = 200, padL = 34, padR = 10, padT = 16, padB = 24;
+    var x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+    var now = v.now, HL = v.halfLife, recs = v.records, bedT = d.bed.time;
+    var earliest = now, i;
+    for (i = 0; i < recs.length; i++) if (recs[i].t < earliest && recs[i].t <= now) earliest = recs[i].t;
+    var start = Math.min(now - 2 * MS_H, earliest - 30 * MS_M);
+    start = Math.floor(start / MS_H) * MS_H;
+    var end = Math.max(bedT, now) + 2 * MS_H + 30 * MS_M;
+    end = Math.ceil(end / MS_H) * MS_H;
+    if (end - start > 30 * MS_H) start = end - 30 * MS_H;
+    if (end - start < 6 * MS_H) end = start + 6 * MS_H;
+    var span = end - start;
+    function X(t) { return x0 + (t - start) / span * (x1 - x0); }
+
+    var sel = d.sel;
+    var showPreview = !v.sim && sel.caffeine > 0;
+    var legPrev = document.getElementById('legPreview');
+    if (legPrev) legPrev.hidden = !showPreview;
+    var N = 180, pts = [], maxR = 0;
+    for (i = 0; i <= N; i++) {
+      var t = start + span * i / N;
+      var r = totalRemaining(recs, t, HL);
+      var rp = (showPreview && t >= now) ? r + sel.caffeine * Math.pow(0.5, (t - now) / MS_H / HL) : 0;
+      pts.push([t, r, rp]);
+      if (r > maxR) maxR = r;
+      if (rp > maxR) maxR = rp;
+    }
+    maxR = Math.max(maxR, d.sleepRem, d.nowRem);
+    var yMax = niceCeil(Math.max(v.baseline * 1.25, maxR * 1.12, 5));
+    function Y(val) { return y1 - Math.min(Math.max(val, 0), yMax) / yMax * (y1 - y0); }
+
+    var out = '';
+    var nInt = (yMax % 4 === 0 && yMax / 4 >= 10) ? 4 : 2;
+    for (i = 0; i <= nInt; i++) {
+      var val = yMax * i / nInt, y = Y(val);
+      out += '<line x1="' + x0 + '" y1="' + y.toFixed(1) + '" x2="' + x1 + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>';
+      out += '<text x="' + (x0 - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end">' + fmtAxis(val) + '</text>';
+    }
+
+    var stepH = niceHourStep(span / MS_H);
+    var d0 = new Date(start); d0.setMinutes(0, 0, 0);
+    if (d0.getTime() < start) d0.setHours(d0.getHours() + 1);
+    while (d0.getHours() % stepH !== 0) d0.setHours(d0.getHours() + 1);
+    for (var tt = d0.getTime(); tt <= end; tt += stepH * MS_H) {
+      var tx = X(tt);
+      if (tx < x0 + 12 || tx > x1 - 12) continue;
+      out += '<line x1="' + tx.toFixed(1) + '" y1="' + y1 + '" x2="' + tx.toFixed(1) + '" y2="' + (y1 + 4) + '" stroke="var(--line)" stroke-width="1"/>';
+      out += '<text x="' + tx.toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + pad2(new Date(tt).getHours()) + ':00</text>';
+    }
+
+    // area + curve
+    var area = 'M ' + X(start).toFixed(1) + ',' + y1.toFixed(1);
+    var line = '';
+    for (i = 0; i < pts.length; i++) {
+      var px = X(pts[i][0]).toFixed(1), py = Y(pts[i][1]).toFixed(1);
+      area += ' L ' + px + ',' + py;
+      line += (i ? ' L ' : 'M ') + px + ',' + py;
+    }
+    area += ' L ' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' Z';
+    out += '<path d="' + area + '" fill="var(--text)" fill-opacity="0.07"/>';
+    out += '<path d="' + line + '" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+
+    if (showPreview) {
+      var pl = '', started = false;
+      for (i = 0; i < pts.length; i++) {
+        if (pts[i][0] < now) continue;
+        pl += (started ? ' L ' : 'M ') + X(pts[i][0]).toFixed(1) + ',' + Y(pts[i][2]).toFixed(1);
+        started = true;
+      }
+      if (started) out += '<path d="' + pl + '" fill="none" stroke="var(--quiet)" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>';
+    }
+
+    // baseline (취침 지점 라벨과 겹치지 않는 반대쪽에 놓는다)
+    var yb = Y(v.baseline);
+    var xb = X(bedT);
+    var baseRight = xb <= (x0 + x1) / 2;
+    out += '<line x1="' + x0 + '" y1="' + yb.toFixed(1) + '" x2="' + x1 + '" y2="' + yb.toFixed(1) + '" stroke="var(--ink-near)" stroke-width="1.4" stroke-dasharray="4 4"/>';
+    out += '<text x="' + (baseRight ? x1 : x0 + 2) + '" y="' + (yb - 5).toFixed(1) + '" text-anchor="' + (baseRight ? 'end' : 'start') + '" class="base">기준선 ' + fmtNum(v.baseline) + ' mg</text>';
+
+    // bedtime
+    out += '<line x1="' + xb.toFixed(1) + '" y1="' + y0 + '" x2="' + xb.toFixed(1) + '" y2="' + y1 + '" stroke="var(--text)" stroke-opacity=".5" stroke-width="1.4"/>';
+    var bedLabel = '취침 ' + v.bedtime;
+    var anchor = xb > x1 - 74 ? 'end' : 'start';
+    out += '<text x="' + (anchor === 'end' ? xb - 4 : xb + 4).toFixed(1) + '" y="' + (y0 + 10) + '" text-anchor="' + anchor + '" class="strong">' + bedLabel + '</text>';
+
+    // now
+    var xn = X(now);
+    var nowX = Math.max(x0 + 14, Math.min(x1 - 14, xn)).toFixed(1);
+    if (Math.abs(xn - xb) < 2.5) {
+      out += '<text x="' + nowX + '" y="' + (y1 - 5) + '" text-anchor="middle" class="strong">지금</text>';
+    } else {
+      out += '<line x1="' + xn.toFixed(1) + '" y1="' + y0 + '" x2="' + xn.toFixed(1) + '" y2="' + y1 + '" stroke="var(--quiet)" stroke-width="1.2" stroke-dasharray="2 3"/>';
+      out += '<text x="' + nowX + '" y="' + (y1 - 5) + '" text-anchor="middle" class="lbl">지금</text>';
+    }
+
+    // sleep residual point
+    if (bedT >= start && bedT <= end && d.sleepRem > 0.05) {
+      var xs = X(bedT), ys = Y(d.sleepRem);
+      out += '<circle cx="' + xs.toFixed(1) + '" cy="' + ys.toFixed(1) + '" r="4.2" fill="var(--text)" stroke="var(--card)" stroke-width="2"/>';
+      var lbl = fmtMg(d.sleepRem) + ' mg';
+      var ty = (ys + 18 > y1 - 2) ? (ys - 9) : (ys + 16);
+      if (ty < y0 + 10) ty = ys + 16;
+      var ax = xs > x1 - 46 ? 'end' : (xs < x0 + 46 ? 'start' : 'middle');
+      var lx = ax === 'end' ? xs + 2 : (ax === 'start' ? xs - 2 : xs);
+      out += '<text x="' + lx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + ax + '" class="strong">' + lbl + '</text>';
+    }
+
+    el.chart.innerHTML = out;
+    var aria = '시간대별 카페인 잔여량 그래프. 지금 약 ' + fmtMg(d.nowRem) + ' 밀리그램, 취침 시각 ' + v.bedtime + '에 약 ' + fmtMg(d.sleepRem) + ' 밀리그램, 기준선 ' + fmtNum(v.baseline) + ' 밀리그램.';
+    el.chart.setAttribute('aria-label', aria);
+  }
+
+  function renderPreviewNote(v, d) {
+    if (v.sim || !d.sel) { el.previewNote.hidden = true; el.previewNote.textContent = ''; return; }
+    el.previewNote.hidden = false;
+    var s = d.sel;
+    if (d.bed.passed) {
+      el.previewNote.textContent = '취침 시각이 지났어요. 지금 고른 음료(' + s.name + ' ' + fmtMg(s.caffeine) + ' mg)를 마시면 바로 ' + fmtMg(d.previewSleep) + ' mg이 남은 상태가 돼요. 지금은 카페인 음료를 마시지 않는 게 좋아요.';
+    } else if (d.last.none) {
+      el.previewNote.textContent = '고른 음료(' + s.name + ' ' + fmtMg(s.caffeine) + ' mg)는 기준선 ' + fmtNum(v.baseline) + ' mg 이하예요. 지금 마시면 잘 때(' + v.bedtime + ') 약 ' + fmtMg(d.previewSleep) + ' mg이 남아 기준선 안에 들어와요. 그래도 하루 총량과 몸의 반응은 따로 확인하세요.';
+    } else {
+      el.previewNote.textContent = '고른 음료(' + s.name + ' ' + fmtMg(s.caffeine) + ' mg)를 지금 마시면 잘 때(' + v.bedtime + ') 약 ' + fmtMg(d.previewSleep) + ' mg이 남습니다. 계산상 마지막 섭취 시각은 ' + toHHMM(d.last.t) + '이에요.';
+    }
+  }
+
+  function renderDrinks(v) {
+    $$('#drinkGrid .drink').forEach(function (b) {
+      var on = !!(v.selected && b.dataset.id === v.selected.id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (v.selected) {
+      el.addName.textContent = v.selected.name;
+      var meta = fmtMg(v.selected.caffeine) + ' mg';
+      if (v.selected.volume) meta += ' · ' + v.selected.volume + ' mL';
+      if (v.selected.per100) meta += ' · ' + Number(v.selected.per100).toFixed(1) + ' mg/100 mL';
+      el.addMeta.textContent = meta;
+    }
+  }
+
+  function metaText(r) {
+    return r.volume ? (r.volume + ' mL') : '직접 입력';
+  }
+  function agoText(ms) {
+    var m = Math.round(ms / MS_M);
+    if (m < 1) return '방금';
+    if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60), mm = m % 60;
+    return mm ? (h + '시간 ' + mm + '분 전') : (h + '시간 전');
+  }
+
+  function sameDay(a, b) {
+    var da = new Date(a), db = new Date(b);
+    return da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth() && da.getDate() === db.getDate();
+  }
+  function recRow(r, now, HL, editing) {
+    var rem = remainingAt(r, now, HL);
+    var ago = agoText(now - r.t);
+    var dayPrefix = sameDay(r.t, now) ? '' : '어제 · ';
+    if (editing) {
+      return '<li class="rec editing" data-id="' + esc(r.id) + '">' +
+        '<div class="rec-top">' +
+          '<div class="rec-main"><div class="rec-name">' + esc(r.name) + '</div><div class="rec-meta">' + dayPrefix + metaText(r) + ' · ' + ago + '</div></div>' +
+          '<div class="rec-mg">' + fmtMg(r.caffeine) + '<span>mg</span></div>' +
+        '</div>' +
+        '<div class="rec-edit-row">' +
+          '<input type="time" id="editTime" value="' + toHHMM(r.t) + '" aria-label="마신 시각">' +
+          '<button type="button" class="key-btn small" data-act="save">저장</button>' +
+          '<button type="button" class="fill-btn small" data-act="cancel">취소</button>' +
+        '</div>' +
+      '</li>';
+    }
+    return '<li class="rec" data-id="' + esc(r.id) + '">' +
+      '<button type="button" class="time-pill" data-act="edit" data-id="' + esc(r.id) + '" aria-label="' + toHHMM(r.t) + ' 마신 시각 조정" title="눌러서 시각 조정">' + toHHMM(r.t) + '</button>' +
+      '<div class="rec-main">' +
+        '<div class="rec-name">' + esc(r.name) + '</div>' +
+        '<div class="rec-meta">' + dayPrefix + metaText(r) + ' · ' + ago + ' · 지금 약 ' + fmtMg(rem) + ' mg</div>' +
+      '</div>' +
+      '<div class="rec-mg">' + fmtMg(r.caffeine) + '<span>mg</span></div>' +
+      '<button type="button" class="icon-btn del" data-act="del" data-id="' + esc(r.id) + '" aria-label="' + esc(r.name) + ' 기록 삭제">' +
+        '<svg class="glyph" width="18" height="18" aria-hidden="true"><use href="#glyph-trash"></use></svg>' +
+      '</button>' +
+    '</li>';
+  }
+
+  function renderRecords(v, d) {
+    if (v.sim) return;
+    var recs = v.records;
+    el.recCount.textContent = recs.length ? (recs.length + '잔 · 합계 ' + fmtMg(d.total) + ' mg') : '';
+    if (!recs.length && !undo) {
+      el.recList.innerHTML = '<li class="empty">아직 기록이 없어요. 위에서 음료를 고르고 ‘기록 추가’를 눌러 보세요.</li>';
+      return;
+    }
+    var html = '';
+    if (undo) html += '<li class="undo-row"><span>‘' + esc(undo.rec.name) + '’ 기록을 삭제했어요.</span><button type="button" class="fill-btn small" data-act="undo">되돌리기</button></li>';
+    for (var i = 0; i < recs.length; i++) html += recRow(recs[i], v.now, v.halfLife, editingId === recs[i].id);
+    el.recList.innerHTML = html;
+  }
+
+  function renderChecklist() {
+    $$('#checkList input[type="checkbox"]').forEach(function (cb) { cb.checked = !!STATE.checks[Number(cb.dataset.i) - 1]; });
+    var n = STATE.checks.filter(Boolean).length;
+    el.checkCount.textContent = n + ' / 5';
+    el.checkDone.hidden = n !== 5;
+  }
+
+  function renderSimList(v) {
+    $$('#simList .sim-item').forEach(function (b) {
+      var on = !!v.sim && v.sim.id === b.dataset.sim;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function render() {
+    var v = getView();
+    var d = computeView(v);
+    document.body.classList.toggle('sim', !!v.sim);
+    renderSummary();
+    renderSettingsUI();
+    renderSimBanner(v, d);
+    renderAlerts(v, d);
+    renderKpis(v, d);
+    renderRisk(v, d);
+    renderChart(v, d);
+    renderPreviewNote(v, d);
+    renderDrinks(v);
+    renderRecords(v, d);
+    renderChecklist();
+    renderSimList(v);
+  }
+
+  /* ---------- actions ---------- */
+  function setPanel(open) {
+    panelOpen = open;
+    el.settingsPanel.hidden = !open;
+    el.setToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    el.setSummary.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function selectDrink(drink) {
+    STATE.selected = { id: drink.id, name: drink.name, volume: drink.volume, caffeine: drink.caffeine, per100: drink.per100 };
+    LS.set('drink.selected', JSON.stringify(STATE.selected));
+    el.addTime.value = '';
+    el.addHint.textContent = '';
+    el.addHint.classList.remove('warn');
+    render();
+  }
+
+  /* 사용자가 입력한 시각(HH:MM)을 ‘가장 최근에 지나간 그 시각’으로 해석. 미래면 어제로 본다 */
+  function timeInputToMs(val, now) {
+    if (!val || !validHM(val)) return { t: now, wrapped: false };
+    var p = val.split(':');
+    var dd = new Date(now);
+    dd.setHours(Number(p[0]), Number(p[1]), 0, 0);
+    var t = dd.getTime();
+    var wrapped = false;
+    if (t > now) { t -= 24 * MS_H; wrapped = true; }
+    if (t < now - 24 * MS_H + 60000) t = now - 24 * MS_H + 60000;
+    return { t: t, wrapped: wrapped };
+  }
+
+  function addRecord(name, volume, caffeine, t) {
+    var now = Date.now();
+    t = Math.min(Math.max(t, now - 24 * MS_H + 1000), Math.min(now, Date.now()));
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var rec = { id: id, name: name, volume: volume || null, caffeine: caffeine, t: t };
+    STATE.records.push(rec);
+    STATE.records.sort(function (a, b) { return a.t - b.t; });
+    LS.set('intake.' + id, JSON.stringify({ name: rec.name, volume: rec.volume, caffeine: rec.caffeine, t: rec.t }));
+    undo = null;
+    return rec;
+  }
+
+  function deleteRecord(id) {
+    var idx = -1;
+    for (var i = 0; i < STATE.records.length; i++) if (STATE.records[i].id === id) idx = i;
+    if (idx < 0) return;
+    var rec = STATE.records.splice(idx, 1)[0];
+    LS.remove('intake.' + id);
+    undo = { rec: rec };
+    if (editingId === id) editingId = null;
+    el.recNote.textContent = '기록을 삭제했어요. 필요하면 되돌리기를 누르세요.';
+    render();
+  }
+
+  function undoDelete() {
+    if (!undo) return;
+    var rec = undo.rec;
+    STATE.records.push(rec);
+    STATE.records.sort(function (a, b) { return a.t - b.t; });
+    LS.set('intake.' + rec.id, JSON.stringify({ name: rec.name, volume: rec.volume, caffeine: rec.caffeine, t: rec.t }));
+    undo = null;
+    el.recNote.textContent = '최근 24시간 안의 기록을 합산해요. 시각을 눌러 조정하고, 휴지통으로 삭제할 수 있어요.';
+    render();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    render();
+    requestAnimationFrame(function () { var inp = document.getElementById('editTime'); if (inp) { try { inp.focus(); } catch (e) {} } });
+  }
+  function cancelEdit() { editingId = null; render(); }
+  function saveEdit() {
+    var inp = document.getElementById('editTime');
+    var rec = null;
+    for (var i = 0; i < STATE.records.length; i++) if (STATE.records[i].id === editingId) rec = STATE.records[i];
+    if (!inp || !rec || !inp.value) { editingId = null; render(); return; }
+    var now = Date.now();
+    var res = timeInputToMs(inp.value, now);
+    rec.t = res.t;
+    STATE.records.sort(function (a, b) { return a.t - b.t; });
+    LS.set('intake.' + rec.id, JSON.stringify({ name: rec.name, volume: rec.volume, caffeine: rec.caffeine, t: rec.t }));
+    editingId = null;
+    if (res.wrapped) el.recNote.textContent = toHHMM(rec.t) + '는 아직 오지 않은 시각이라 어제 ' + toHHMM(rec.t) + '로 기록했어요.';
+    else el.recNote.textContent = toHHMM(rec.t) + '로 마신 시각을 바꿨어요.';
+    render();
+  }
+
+  function enterSim(id) {
+    STATE.sim = id;
+    SS.set('sim.active', id);
+    undo = null; editingId = null;
+  }
+  function exitSim() {
+    STATE.sim = null;
+    SS.remove('sim.active');
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    el.setSummary.addEventListener('click', function () { setPanel(!panelOpen); });
+    el.setToggle.addEventListener('click', function () { setPanel(!panelOpen); });
+
+    $$('#targetSeg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        STATE.target = b.dataset.v;
+        LS.set('settings.target', STATE.target);
+        render();
+      });
+    });
+    $$('#halfSeg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        STATE.halfLife = parseFloat(b.dataset.v);
+        LS.set('settings.halfLife', String(STATE.halfLife));
+        render();
+      });
+    });
+    el.weightInput.addEventListener('input', function () {
+      var w = parseFloat(el.weightInput.value);
+      if (isFinite(w) && w >= 20 && w <= 250) { STATE.weight = w; LS.set('settings.weight', String(w)); render(); }
+    });
+    el.weightInput.addEventListener('change', function () {
+      var w = parseFloat(el.weightInput.value);
+      if (!isFinite(w)) w = STATE.weight;
+      w = Math.min(200, Math.max(25, w));
+      el.weightInput.value = String(w);
+      STATE.weight = w; LS.set('settings.weight', String(w)); render();
+    });
+    el.bedInput.addEventListener('change', function () {
+      if (validHM(el.bedInput.value)) { STATE.bedtime = el.bedInput.value; LS.set('settings.bedtime', STATE.bedtime); render(); }
+      else el.bedInput.value = STATE.bedtime;
+    });
+    el.baseInput.addEventListener('input', function () {
+      var v = parseFloat(el.baseInput.value);
+      if (isFinite(v) && v >= 1 && v <= 500) { STATE.baseline = v; LS.set('settings.baseline', String(v)); render(); }
+    });
+    el.baseInput.addEventListener('change', function () {
+      var v = parseFloat(el.baseInput.value);
+      if (!isFinite(v)) v = STATE.baseline;
+      v = Math.min(500, Math.max(1, v));
+      el.baseInput.value = String(v);
+      STATE.baseline = v; LS.set('settings.baseline', String(v)); render();
+    });
+
+    el.drinkGrid.addEventListener('click', function (e) {
+      var b = e.target.closest('.drink');
+      if (!b) return;
+      var drink = DRINKS.filter(function (x) { return x.id === b.dataset.id; })[0];
+      if (drink) selectDrink(drink);
+    });
+
+    el.addBtn.addEventListener('click', function () {
+      if (!STATE.selected) return;
+      var res = timeInputToMs(el.addTime.value, Date.now());
+      addRecord(STATE.selected.name, STATE.selected.volume, STATE.selected.caffeine, res.t);
+      el.addTime.value = '';
+      el.addHint.classList.remove('warn');
+      el.addHint.textContent = (res.wrapped ? '아직 오지 않은 시각이라 어제로 기록했어요. ' : '') + toHHMM(res.t) + ' · ' + STATE.selected.name + ' ' + fmtMg(STATE.selected.caffeine) + ' mg 기록했어요.';
+      render();
+    });
+
+    el.cAdd.addEventListener('click', function () {
+      var name = el.cName.value.trim() || '직접 입력';
+      var vol = parseFloat(el.cVol.value);
+      var mg = parseFloat(el.cMg.value);
+      if (!isFinite(mg) || mg <= 0) { el.cHint.classList.add('warn'); el.cHint.textContent = '총 카페인(mg)을 0보다 크게 입력해 주세요.'; return; }
+      if (mg > 2000) { el.cHint.classList.add('warn'); el.cHint.textContent = '총 카페인은 2000 mg 이하로 입력해 주세요.'; return; }
+      var volume = (isFinite(vol) && vol > 0) ? Math.round(vol) : null;
+      var res = timeInputToMs(el.cTime.value, Date.now());
+      addRecord(name, volume, mg, res.t);
+      STATE.selected = { id: 'custom', name: name, volume: volume, caffeine: mg, per100: volume ? mg / volume * 100 : null };
+      LS.set('drink.selected', JSON.stringify(STATE.selected));
+      el.cMg.value = ''; el.cName.value = ''; el.cVol.value = ''; el.cTime.value = '';
+      el.cHint.classList.remove('warn');
+      el.cHint.textContent = (res.wrapped ? '아직 오지 않은 시각이라 어제로 기록했어요. ' : '') + toHHMM(res.t) + ' · ' + name + ' ' + fmtMg(mg) + ' mg 기록했어요.';
+      render();
+    });
+
+    el.recList.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var act = b.dataset.act;
+      if (act === 'edit') startEdit(b.dataset.id);
+      else if (act === 'del') deleteRecord(b.dataset.id);
+      else if (act === 'cancel') cancelEdit();
+      else if (act === 'save') saveEdit();
+      else if (act === 'undo') undoDelete();
+    });
+    el.recList.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.id === 'editTime') saveEdit();
+    });
+
+    el.simList.addEventListener('click', function (e) {
+      var b = e.target.closest('.sim-item');
+      if (!b) return;
+      if (STATE.sim === b.dataset.sim) exitSim(); else enterSim(b.dataset.sim);
+      render();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (er) { window.scrollTo(0, 0); }
+    });
+    el.simBanner.addEventListener('click', function (e) {
+      if (e.target.closest('#simExit')) { exitSim(); render(); }
+    });
+
+    el.symptomChips.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-sym]');
+      if (!b) return;
+      var k = b.dataset.sym;
+      STATE.symptoms[k] = !STATE.symptoms[k];
+      if (STATE.symptoms[k]) LS.set('symptom.' + k, '1'); else LS.remove('symptom.' + k);
+      render();
+    });
+
+    el.checkList.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (!cb || cb.type !== 'checkbox') return;
+      var i = Number(cb.dataset.i);
+      STATE.checks[i - 1] = cb.checked;
+      if (cb.checked) LS.set('check.' + i, '1'); else LS.remove('check.' + i);
+      renderChecklist();
+    });
+
+    window.addEventListener('storage', function () { syncState(); editingId = null; render(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        var ae = document.activeElement;
+        var typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+        if (!typing && editingId === null) render();
+      }
+    });
+  }
+
+  function buildStatic() {
+    el.drinkGrid.innerHTML = DRINKS.map(function (d) {
+      return '<button type="button" class="drink" data-id="' + d.id + '" aria-pressed="false">' +
+        '<span class="d-name">' + esc(d.name) + '</span>' +
+        '<span class="d-mg">' + d.caffeine + ' mg</span>' +
+        '<span class="d-sub">' + d.volume + ' mL · ' + d.per100.toFixed(1) + ' mg/100 mL</span>' +
+      '</button>';
+    }).join('');
+
+    el.simList.innerHTML = ['s1', 's2', 's3', 's4'].map(function (k) {
+      var sc = SCENARIOS[k];
+      return '<button type="button" class="sim-item" data-sim="' + sc.id + '" aria-pressed="false">' +
+        '<span class="sim-top"><span class="sim-no">사례 ' + sc.no + '</span><span class="sim-name">' + esc(sc.title) + '</span></span>' +
+        '<span class="sim-detail">' + esc(sc.detailShort) + '</span>' +
+        '<span class="sim-result"><b>총 ' + fmtNum(sc.expectTotal) + ' mg</b> · 잘 때 <b>' + fmtMg(sc.expectSleep) + ' mg</b></span>' +
+        '<span class="sim-warn">주된 경고 · ' + esc(sc.warn) + '</span>' +
+      '</button>';
+    }).join('');
+
+    el.checkList.innerHTML = CHECKS.map(function (t, i) {
+      return '<label class="check-item">' +
+        '<input type="checkbox" data-i="' + (i + 1) + '">' +
+        '<span class="box" aria-hidden="true"></span>' +
+        '<span class="txt">' + esc(t) + '</span>' +
+      '</label>';
+    }).join('');
+  }
+
+  function init() {
+    cacheEls();
+    syncState();
+    buildStatic();
+    // 설정 입력칸에 저장된 값 채우기 (저장하지 않음)
+    el.weightInput.value = String(STATE.weight);
+    el.bedInput.value = STATE.bedtime;
+    el.baseInput.value = String(STATE.baseline);
+    bind();
+    setPanel(false);
+    render();
+    // 1분마다 시간 경과 반영 (입력 중이거나 시각 조정 중이면 건너뜀)
+    setInterval(function () {
+      var ae = document.activeElement;
+      var typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+      if (typing || editingId !== null) return;
+      if (typeof document.hidden !== 'undefined' && document.hidden) return;
+      render();
+    }, 60000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
