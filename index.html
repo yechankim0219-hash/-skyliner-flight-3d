@@ -62,7 +62,9 @@ body{position:fixed;inset:0}
   backdrop-filter:blur(4px)}
 .hbtn:active{background:#241a08}
 
-#gstrip{position:absolute;left:9px;top:calc(46px + env(safe-area-inset-top));display:flex;gap:5px}
+#topflow{position:absolute;left:0;right:0;top:calc(46px + env(safe-area-inset-top));padding:0 95px 0 9px;
+  display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+#gstrip{display:flex;gap:5px}
 .g{background:linear-gradient(rgba(10,16,23,.82),rgba(6,10,15,.82));border:1px solid #21303f;
   border-radius:6px;padding:2px 7px 3px;min-width:64px;position:relative;
   box-shadow:0 2px 10px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
@@ -74,14 +76,18 @@ body{position:fixed;inset:0}
 .g.am b{color:var(--amber);text-shadow:0 0 8px rgba(255,177,58,.35)}
 .g.bad b{color:var(--red);text-shadow:0 0 9px rgba(255,90,90,.5)}
 
-#sstrip{position:absolute;left:9px;top:calc(88px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;
-  gap:2px 9px;max-width:calc(100% - 112px);font:600 9.5px/1.5 var(--lbl);letter-spacing:.04em;color:#93a8bf;
+#sstrip{display:flex;flex-wrap:wrap;margin-top:9px;
+  gap:2px 9px;font:600 9.5px/1.5 var(--lbl);letter-spacing:.04em;color:#93a8bf;
   text-shadow:0 1px 3px #000}
 #sstrip b{color:#d8e7f6;font-weight:600;font-variant-numeric:tabular-nums}
 #sstrip b.warn{color:var(--red)}
+#sstrip .aoabadge{display:inline-block;margin-left:3px;padding:0 5px;border-radius:4px;
+  font:700 8.5px/1.5 var(--lbl);letter-spacing:.03em;vertical-align:1px}
+#sstrip .aoabadge.opt{background:#12402f;color:#7dffc4}
+#sstrip .aoabadge.out{background:#4a3212;color:#ffcf7a}
 
-#navline{position:absolute;left:9px;top:calc(116px + env(safe-area-inset-top));font:600 10.5px/1.5 var(--lbl);
-  letter-spacing:.04em;color:#c8b6ff;text-shadow:0 1px 3px #000;max-width:calc(100% - 112px)}
+#navline{margin-top:3px;font:600 10.5px/1.5 var(--lbl);
+  letter-spacing:.04em;color:#c8b6ff;text-shadow:0 1px 3px #000}
 #navline b{color:#ffb3e2;font-variant-numeric:tabular-nums}
 #navline .gl{color:#8fe8c9}
 
@@ -101,7 +107,7 @@ body{position:fixed;inset:0}
 #aimark:after{content:"";position:absolute;left:50%;top:-1px;width:3px;height:5px;margin-left:-1.5px;background:#ffcf4a}
 
 /* ---------- CG · 항공유 HUD ---------- */
-#cgstrip{position:absolute;left:9px;top:calc(134px + env(safe-area-inset-top));max-width:calc(100% - 104px);
+#cgstrip{margin-top:2px;
   display:flex;flex-direction:column;gap:1px;font:600 9.5px/1.5 var(--lbl);letter-spacing:.03em;
   color:#9fb9d0;text-shadow:0 1px 3px #000;pointer-events:none}
 #cgstrip .cgr{display:flex;flex-wrap:wrap;gap:0 9px;white-space:nowrap}
@@ -118,7 +124,7 @@ body{position:fixed;inset:0}
 #cgstrip b.warn{color:var(--amber)}
 
 /* warn + hint */
-#warn{position:absolute;left:50%;top:calc(214px + env(safe-area-inset-top));transform:translateX(-50%);
+#warn{position:absolute;left:50%;top:calc(238px + env(safe-area-inset-top));transform:translateX(-50%);
   padding:4px 12px;border-radius:5px;font:700 11px/1.25 var(--lbl);letter-spacing:.1em;color:#170404;
   background:var(--red);box-shadow:0 0 16px rgba(255,90,90,.55);white-space:nowrap;
   animation:blink .85s steps(1) infinite;z-index:6}
@@ -226,6 +232,7 @@ body{position:fixed;inset:0}
   background:#233246;color:#bcd3e8;vertical-align:middle}
 .cgtag.opt{background:#12402f;color:#7dffc4}
 .cgtag.bad{background:#4a1414;color:#ff9a9a}
+.cgtag.out{background:#4a3212;color:#ffcf7a}
 
 #result{position:fixed;inset:0;z-index:34;display:flex;align-items:center;justify-content:center;
   background:rgba(3,6,10,.85);padding:22px}
@@ -250,7 +257,7 @@ body{position:fixed;inset:0}
 @media (min-width:720px){
   #stick{width:150px;height:150px}
   #btngrid{grid-template-columns:repeat(3,60px);grid-auto-rows:44px}
-  #gstrip{top:52px} .g b{font-size:20px}
+  #topflow{top:52px} .g b{font-size:20px}
 }
 @media (max-height:560px){
   #stick{width:104px;height:104px}
